@@ -17,6 +17,24 @@ export const COLORS = {
   black: '#000000',
 };
 
+export const DARK_COLORS = {
+  primary: '#FAFAF9',
+  secondary: '#2DD4BF',
+  accent: '#FB923C',
+  gold: '#FBBF24',
+  earth: '#A8A29E',
+  background: '#0C0A09',
+  surface: '#1C1917',
+  text: '#FAFAF9',
+  textSecondary: '#A8A29E',
+  textLight: '#78716C',
+  border: '#292524',
+  error: '#F87171',
+  success: '#4ADE80',
+  white: '#FFFFFF',
+  black: '#000000',
+};
+
 // Muted accent palette for Ethiopian dish cards
 export const DISH_COLORS = ['#EA580C', '#0D9488', '#78716C', '#B45309', '#9F1239', '#4D7C0F'];
 
