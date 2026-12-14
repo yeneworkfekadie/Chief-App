@@ -26,7 +26,19 @@ import {
   getRandomMeal,
 } from '../../services/api';
 import ethiopianRecipes from '../../data/ethiopianRecipes';
-import { COLORS, SPACING, BORDER_RADIUS } from '../../constants/theme';
+import { COLORS, SPACING, BORDER_RADIUS, DISH_COLORS } from '../../constants/theme';
+
+const ETH_FILTERS = [
+  { key: 'all', label: 'All' },
+  { key: 'spicy', label: 'Spicy', test: (r) => r.tags.includes('spicy') },
+  {
+    key: 'plant',
+    label: 'Plant-based',
+    test: (r) => /vegan|vegetarian/.test(r.tags),
+  },
+  { key: 'quick', label: 'Under 45 min', test: (r) => r.readyInMinutes <= 45 },
+  { key: 'breakfast', label: 'Breakfast', test: (r) => r.tags.includes('breakfast') },
+];
 
 const SEARCH_MODES = [
   { key: 'name', label: 'By Name', icon: 'search' },
@@ -210,42 +222,63 @@ export default function HomeScreen() {
           }
         />
       ) : (
-        <EthiopianRail onPressRecipe={(recipe) => router.push(`/recipe/${recipe.id}`)} />
+        <>
+          <View style={styles.greeting}>
+            <Text style={styles.greetingTitle}>Selam! What are we cooking?</Text>
+            <Text style={styles.greetingSub}>Explore Ethiopian classics or search thousands of recipes</Text>
+          </View>
+          <EthiopianRail onPressRecipe={(recipe) => router.push(`/recipe/${recipe.id}`)} />
+        </>
       )}
     </SafeAreaView>
   );
 }
 
-function EthiopianCard({ recipe, onPress }) {
+function EthiopianCard({ recipe, color, onPress }) {
   return (
     <TouchableOpacity style={styles.ethCard} onPress={() => onPress(recipe)} activeOpacity={0.85}>
-      <View style={styles.ethCardIcon}>
-        <Ionicons name="restaurant" size={30} color={COLORS.primary} />
+      <View style={[styles.ethCardBanner, { backgroundColor: color }]}>
+        <Ionicons name="restaurant" size={30} color={COLORS.white} />
       </View>
-      <Text style={styles.ethCardTitle} numberOfLines={2}>
-        {recipe.title}
-      </Text>
-      <View style={styles.ethCardMeta}>
-        {recipe.readyInMinutes < 60 && (
-          <View style={styles.ethMetaItem}>
-            <Ionicons name="time-outline" size={12} color={COLORS.textLight} />
-            <Text style={styles.ethMetaText}>{recipe.readyInMinutes} min</Text>
-          </View>
-        )}
-        {recipe.tags && (
+      <View style={styles.ethCardBody}>
+        <Text style={styles.ethCardTitle} numberOfLines={2}>
+          {recipe.title}
+        </Text>
+        <View style={styles.ethCardMeta}>
+          {recipe.readyInMinutes <= 60 ? (
+            <View style={styles.ethMetaItem}>
+              <Ionicons name="time-outline" size={12} color={COLORS.textLight} />
+              <Text style={styles.ethMetaText}>{recipe.readyInMinutes} min</Text>
+            </View>
+          ) : (
+            recipe.readyInMinutes < 2880 && (
+              <View style={styles.ethMetaItem}>
+                <Ionicons name="time-outline" size={12} color={COLORS.textLight} />
+                <Text style={styles.ethMetaText}>
+                  {Math.round(recipe.readyInMinutes / 60)}h
+                </Text>
+              </View>
+            )
+          )}
           <View style={styles.ethMetaItem}>
             <Ionicons name="pricetag-outline" size={12} color={COLORS.textLight} />
             <Text style={styles.ethMetaText} numberOfLines={1}>
               {recipe.tags.split(',')[0]}
             </Text>
           </View>
-        )}
+        </View>
       </View>
     </TouchableOpacity>
   );
 }
 
 function EthiopianRail({ onPressRecipe }) {
+  const [filter, setFilter] = useState('all');
+  const active = ETH_FILTERS.find((f) => f.key === filter);
+  const recipes = active?.test
+    ? ethiopianRecipes.filter(active.test)
+    : ethiopianRecipes;
+
   return (
     <View style={styles.ethSection}>
       <View style={styles.ethHeader}>
@@ -258,12 +291,41 @@ function EthiopianRail({ onPressRecipe }) {
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.ethRail}
+        contentContainerStyle={styles.filterRail}
       >
-        {ethiopianRecipes.map((recipe) => (
-          <EthiopianCard key={recipe.id} recipe={recipe} onPress={onPressRecipe} />
+        {ETH_FILTERS.map((f) => (
+          <TouchableOpacity
+            key={f.key}
+            style={[styles.filterChip, filter === f.key && styles.filterChipActive]}
+            onPress={() => setFilter(f.key)}
+          >
+            <Text style={[styles.filterChipText, filter === f.key && styles.filterChipTextActive]}>
+              {f.label}
+            </Text>
+          </TouchableOpacity>
         ))}
       </ScrollView>
+      {recipes.length === 0 ? (
+        <Text style={styles.filterEmpty}>No dishes match this filter</Text>
+      ) : (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.ethRail}
+        >
+          {recipes.map((recipe) => {
+            const colorIndex = ethiopianRecipes.indexOf(recipe) % DISH_COLORS.length;
+            return (
+              <EthiopianCard
+                key={recipe.id}
+                recipe={recipe}
+                color={DISH_COLORS[colorIndex]}
+                onPress={onPressRecipe}
+              />
+            );
+          })}
+        </ScrollView>
+      )}
     </View>
   );
 }
@@ -357,8 +419,24 @@ const styles = StyleSheet.create({
     color: COLORS.textSecondary,
     marginBottom: SPACING.sm,
   },
+  greeting: {
+    paddingHorizontal: SPACING.lg,
+    paddingTop: SPACING.sm,
+    paddingBottom: SPACING.xs,
+  },
+  greetingTitle: {
+    fontSize: 24,
+    fontWeight: '800',
+    color: COLORS.text,
+  },
+  greetingSub: {
+    fontSize: 13,
+    color: COLORS.textSecondary,
+    marginTop: 2,
+  },
   ethSection: {
     flex: 1,
+    paddingTop: SPACING.sm,
   },
   ethHeader: {
     flexDirection: 'row',
@@ -377,6 +455,36 @@ const styles = StyleSheet.create({
     color: COLORS.textLight,
     marginTop: 2,
   },
+  filterRail: {
+    paddingHorizontal: SPACING.lg,
+    paddingBottom: SPACING.sm,
+    gap: SPACING.sm,
+  },
+  filterChip: {
+    paddingHorizontal: SPACING.md,
+    paddingVertical: 6,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    backgroundColor: COLORS.surface,
+  },
+  filterChipActive: {
+    backgroundColor: COLORS.earth,
+    borderColor: COLORS.earth,
+  },
+  filterChipText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: COLORS.textSecondary,
+  },
+  filterChipTextActive: {
+    color: COLORS.white,
+  },
+  filterEmpty: {
+    paddingHorizontal: SPACING.lg,
+    color: COLORS.textLight,
+    fontSize: 13,
+  },
   ethRail: {
     paddingHorizontal: SPACING.lg,
     paddingBottom: SPACING.lg,
@@ -387,17 +495,16 @@ const styles = StyleSheet.create({
     borderRadius: BORDER_RADIUS.lg,
     borderWidth: 1,
     borderColor: COLORS.border,
-    padding: SPACING.md,
     marginRight: SPACING.sm,
+    overflow: 'hidden',
   },
-  ethCardIcon: {
-    width: 44,
-    height: 44,
-    borderRadius: BORDER_RADIUS.md,
-    backgroundColor: COLORS.primary + '14',
+  ethCardBanner: {
+    height: 84,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: SPACING.sm,
+  },
+  ethCardBody: {
+    padding: SPACING.md,
   },
   ethCardTitle: {
     fontSize: 14,
