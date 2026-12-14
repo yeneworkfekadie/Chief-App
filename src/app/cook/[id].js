@@ -1,0 +1,326 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  View,
+  Text,
+  ScrollView,
+  StyleSheet,
+  ActivityIndicator,
+  TouchableOpacity,
+  Image,
+  Platform,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { router, useLocalSearchParams } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
+import { useKeepAwake } from 'expo-keep-awake';
+import Button from '../../components/Button';
+import { getMealById } from '../../services/api';
+import { parseSteps } from '../../utils/recipeSteps';
+import { COLORS, SPACING, BORDER_RADIUS } from '../../constants/theme';
+
+export default function CookScreen() {
+  const { id } = useLocalSearchParams();
+  const [recipe, setRecipe] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [stepIndex, setStepIndex] = useState(0);
+  const [showIngredients, setShowIngredients] = useState(false);
+  const [checkedIngredients, setCheckedIngredients] = useState(() => new Set());
+
+  useKeepAwake('cooking-mode');
+
+  useEffect(() => {
+    let mounted = true;
+    getMealById(id)
+      .then((meal) => {
+        if (mounted) {
+          setRecipe(meal);
+          setError(meal ? null : 'Recipe not found.');
+        }
+      })
+      .catch(() => {
+        if (mounted) setError('Could not load this recipe.');
+      })
+      .finally(() => {
+        if (mounted) setLoading(false);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, [id]);
+
+  const steps = useMemo(() => parseSteps(recipe?.instructions), [recipe]);
+  const currentStep = steps[stepIndex];
+  const progress = steps.length > 0 ? (stepIndex + 1) / steps.length : 0;
+  const isLastStep = stepIndex === steps.length - 1;
+
+  const toggleIngredient = (index) => {
+    setCheckedIngredients((prev) => {
+      const next = new Set(prev);
+      if (next.has(index)) {
+        next.delete(index);
+      } else {
+        next.add(index);
+      }
+      return next;
+    });
+  };
+
+  return (
+    <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
+      <View style={styles.topBar}>
+        <TouchableOpacity onPress={() => router.back()} style={styles.closeButton} hitSlop={8}>
+          <Ionicons name="close" size={28} color={COLORS.text} />
+        </TouchableOpacity>
+        <View style={styles.titleWrap}>
+          <Text style={styles.title} numberOfLines={1}>
+            {recipe ? recipe.title : 'Cooking'}
+          </Text>
+          {steps.length > 0 && (
+            <Text style={styles.stepCounter}>
+              Step {stepIndex + 1} of {steps.length}
+            </Text>
+          )}
+        </View>
+        <View style={styles.closeButton} />
+      </View>
+
+      <View style={styles.progressTrack}>
+        <View style={[styles.progressFill, { width: `${progress * 100}%` }]} />
+      </View>
+
+      {loading ? (
+        <View style={styles.center}>
+          <ActivityIndicator size="large" color={COLORS.primary} />
+        </View>
+      ) : error || !recipe ? (
+        <View style={styles.center}>
+          <Ionicons name="alert-circle-outline" size={56} color={COLORS.textLight} />
+          <Text style={styles.errorText}>{error || 'Recipe not found.'}</Text>
+          <Button title="Go Back" variant="outline" onPress={() => router.back()} />
+        </View>
+      ) : (
+        <>
+          <ScrollView contentContainerStyle={styles.stepContent} showsVerticalScrollIndicator={false}>
+            {showIngredients && recipe.ingredients.length > 0 && (
+              <View style={styles.ingredientsPanel}>
+                <Text style={styles.ingredientsTitle}>Ingredients</Text>
+                {recipe.ingredients.map((ing, index) => {
+                  const checked = checkedIngredients.has(index);
+                  return (
+                    <TouchableOpacity
+                      key={`${ing.name}-${index}`}
+                      style={styles.ingredientRow}
+                      onPress={() => toggleIngredient(index)}
+                      activeOpacity={0.7}
+                    >
+                      <View style={[styles.checkBox, checked && styles.checkBoxChecked]}>
+                        {checked && <Ionicons name="checkmark" size={14} color={COLORS.white} />}
+                      </View>
+                      <Text style={[styles.ingredientText, checked && styles.ingredientChecked]}>
+                        {ing.measure ? `${ing.measure} ` : ''}
+                        {ing.name}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            )}
+
+            <View style={styles.stepCard}>
+              <Text style={styles.stepLabel}>Step {stepIndex + 1}</Text>
+              <Text style={styles.stepText}>{currentStep}</Text>
+            </View>
+
+            {recipe.image && stepIndex === 0 && (
+              <Image source={{ uri: recipe.image }} style={styles.thumb} resizeMode="cover" />
+            )}
+          </ScrollView>
+
+          <View style={styles.footer}>
+            <Button
+              title="Ingredients"
+              variant="outline"
+              icon={showIngredients ? 'chevron-up' : 'chevron-down'}
+              iconPosition="right"
+              onPress={() => setShowIngredients((v) => !v)}
+              style={styles.ingredientsButton}
+            />
+            <View style={styles.navRow}>
+              <Button
+                title="Previous"
+                variant="outline"
+                onPress={() => setStepIndex((i) => Math.max(0, i - 1))}
+                disabled={stepIndex === 0}
+                style={styles.navButton}
+              />
+              {isLastStep ? (
+                <Button
+                  title="Finish"
+                  icon="checkmark-circle"
+                  onPress={() => router.back()}
+                  style={styles.navButton}
+                />
+              ) : (
+                <Button
+                  title="Next"
+                  icon="arrow-forward"
+                  iconPosition="right"
+                  onPress={() => setStepIndex((i) => Math.min(steps.length - 1, i + 1))}
+                  style={styles.navButton}
+                />
+              )}
+            </View>
+          </View>
+        </>
+      )}
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: COLORS.background,
+  },
+  topBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.sm,
+  },
+  closeButton: {
+    width: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  titleWrap: {
+    flex: 1,
+    alignItems: 'center',
+  },
+  title: {
+    fontSize: 17,
+    fontWeight: '700',
+    color: COLORS.text,
+  },
+  stepCounter: {
+    fontSize: 12,
+    color: COLORS.textLight,
+    marginTop: 1,
+  },
+  progressTrack: {
+    height: 4,
+    backgroundColor: COLORS.border,
+    marginHorizontal: SPACING.lg,
+    borderRadius: 2,
+    overflow: 'hidden',
+  },
+  progressFill: {
+    height: '100%',
+    backgroundColor: COLORS.primary,
+    borderRadius: 2,
+  },
+  center: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: SPACING.md,
+    padding: SPACING.lg,
+  },
+  errorText: {
+    color: COLORS.textSecondary,
+    textAlign: 'center',
+  },
+  stepContent: {
+    padding: SPACING.lg,
+    paddingBottom: SPACING.md,
+  },
+  stepCard: {
+    backgroundColor: COLORS.surface,
+    borderRadius: BORDER_RADIUS.xl,
+    padding: SPACING.xl,
+    ...Platform.select({
+      ios: {
+        shadowColor: COLORS.black,
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.08,
+        shadowRadius: 8,
+      },
+      android: { elevation: 3 },
+    }),
+  },
+  stepLabel: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: COLORS.primary,
+    textTransform: 'uppercase',
+    letterSpacing: 1,
+    marginBottom: SPACING.sm,
+  },
+  stepText: {
+    fontSize: 20,
+    lineHeight: 30,
+    color: COLORS.text,
+  },
+  thumb: {
+    width: '100%',
+    height: 160,
+    borderRadius: BORDER_RADIUS.lg,
+    marginTop: SPACING.md,
+    backgroundColor: COLORS.border,
+  },
+  ingredientsPanel: {
+    backgroundColor: COLORS.surface,
+    borderRadius: BORDER_RADIUS.lg,
+    padding: SPACING.md,
+    marginBottom: SPACING.md,
+  },
+  ingredientsTitle: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: COLORS.text,
+    marginBottom: SPACING.sm,
+  },
+  ingredientRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 6,
+  },
+  checkBox: {
+    width: 22,
+    height: 22,
+    borderRadius: 6,
+    borderWidth: 2,
+    borderColor: COLORS.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: SPACING.sm,
+  },
+  checkBoxChecked: {
+    backgroundColor: COLORS.success,
+    borderColor: COLORS.success,
+  },
+  ingredientText: {
+    flex: 1,
+    fontSize: 15,
+    color: COLORS.text,
+  },
+  ingredientChecked: {
+    textDecorationLine: 'line-through',
+    color: COLORS.textLight,
+  },
+  footer: {
+    paddingHorizontal: SPACING.lg,
+    paddingBottom: SPACING.sm,
+  },
+  ingredientsButton: {
+    marginBottom: SPACING.sm,
+  },
+  navRow: {
+    flexDirection: 'row',
+    gap: SPACING.sm,
+  },
+  navButton: {
+    flex: 1,
+  },
+});
