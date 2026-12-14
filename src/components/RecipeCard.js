@@ -9,11 +9,18 @@ const CARD_WIDTH = width - SPACING.lg * 2;
 const RecipeCard = ({ recipe, onPress, onSave, isSaved }) => {
   return (
     <TouchableOpacity style={styles.container} onPress={() => onPress(recipe)} activeOpacity={0.8}>
-      <Image 
-        source={{ uri: recipe.image || recipe.strMealThumb }} 
-        style={styles.image}
-        resizeMode="cover"
-      />
+      {recipe.image || recipe.strMealThumb ? (
+        <Image
+          source={{ uri: recipe.image || recipe.strMealThumb }}
+          style={styles.image}
+          resizeMode="cover"
+        />
+      ) : (
+        <View style={styles.placeholder}>
+          <Ionicons name="restaurant" size={48} color={COLORS.primary} />
+          <Text style={styles.placeholderText}>{recipe.area || 'Local'}</Text>
+        </View>
+      )}
       <View style={styles.overlay}>
         <View style={styles.content}>
           <Text style={styles.title} numberOfLines={2}>
@@ -76,6 +83,19 @@ const styles = StyleSheet.create({
   image: {
     width: '100%',
     height: '100%',
+  },
+  placeholder: {
+    width: '100%',
+    height: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: COLORS.primary + '14',
+  },
+  placeholderText: {
+    marginTop: SPACING.xs,
+    fontSize: FONTS.sizes.sm,
+    fontWeight: '600',
+    color: COLORS.primary,
   },
   overlay: {
     position: 'absolute',
