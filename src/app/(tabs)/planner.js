@@ -18,6 +18,7 @@ import Header from '../../components/Header';
 import { useMealPlan, getWeekDays, dateKeyFor } from '../../context/PlanContext';
 import { useSavedRecipes } from '../../context/SavedContext';
 import { getRecipeById } from '../../services/api';
+import { recipeImageSource } from '../../utils/images';
 import { SPACING, BORDER_RADIUS } from '../../constants/theme';
 import { useTheme } from '../../context/ThemeContext';
 
@@ -119,7 +120,7 @@ export default function PlannerScreen() {
               onPress={() => router.push(`/recipe/${item.id}`)}
               activeOpacity={0.8}
             >
-              <Image source={{ uri: item.image }} style={styles.mealThumb} resizeMode="cover" />
+              <Image source={recipeImageSource(item)} style={styles.mealThumb} resizeMode="cover" />
               <View style={styles.mealInfo}>
                 <Text style={styles.mealTitle} numberOfLines={2}>
                   {item.title}
@@ -181,7 +182,7 @@ export default function PlannerScreen() {
                     style={styles.pickerRow}
                     onPress={() => handlePickRecipe(item)}
                   >
-                    <Image source={{ uri: item.image }} style={styles.mealThumb} resizeMode="cover" />
+                    <Image source={recipeImageSource(item)} style={styles.mealThumb} resizeMode="cover" />
                     <Text style={styles.pickerTitle} numberOfLines={2}>
                       {item.title}
                     </Text>
