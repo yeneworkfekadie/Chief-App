@@ -30,7 +30,11 @@ const RecipeCard = ({ recipe, onPress, onSave, isSaved }) => {
             {recipe.readyInMinutes && (
               <View style={styles.metaItem}>
                 <Ionicons name="time-outline" size={14} color={COLORS.white} />
-                <Text style={styles.metaText}>{recipe.readyInMinutes} min</Text>
+                <Text style={styles.metaText}>
+                  {recipe.readyInMinutes >= 60
+                    ? `${Math.round(recipe.readyInMinutes / 60)}h`
+                    : `${recipe.readyInMinutes} min`}
+                </Text>
               </View>
             )}
             {recipe.servings && (
