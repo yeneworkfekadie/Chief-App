@@ -27,7 +27,7 @@ const RecipeCard = ({ recipe, onPress, onSave, isSaved }) => {
             {recipe.title || recipe.strMeal}
           </Text>
           <View style={styles.metaContainer}>
-            {recipe.readyInMinutes && (
+            {!!recipe.readyInMinutes && (
               <View style={styles.metaItem}>
                 <Ionicons name="time-outline" size={14} color={COLORS.white} />
                 <Text style={styles.metaText}>
@@ -37,7 +37,7 @@ const RecipeCard = ({ recipe, onPress, onSave, isSaved }) => {
                 </Text>
               </View>
             )}
-            {recipe.servings && (
+            {!!recipe.servings && (
               <View style={styles.metaItem}>
                 <Ionicons name="people-outline" size={14} color={COLORS.white} />
                 <Text style={styles.metaText}>{recipe.servings} servings</Text>

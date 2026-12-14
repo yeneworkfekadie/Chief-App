@@ -132,7 +132,7 @@ export default function CookScreen() {
               <Text style={styles.stepText}>{currentStep}</Text>
             </View>
 
-            {recipe.image && stepIndex === 0 && (
+            {!!recipe.image && stepIndex === 0 && (
               <Image source={{ uri: recipe.image }} style={styles.thumb} resizeMode="cover" />
             )}
           </ScrollView>

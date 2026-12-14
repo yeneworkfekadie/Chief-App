@@ -81,25 +81,25 @@ export default function RecipeDetailScreen() {
           )}
 
           <View style={styles.metaRow}>
-            {recipe.category && (
+            {!!recipe.category && (
               <View style={styles.metaChip}>
                 <Ionicons name="pricetag-outline" size={14} color={COLORS.primary} />
                 <Text style={styles.metaChipText}>{recipe.category}</Text>
               </View>
             )}
-            {recipe.area && (
+            {!!recipe.area && (
               <View style={styles.metaChip}>
                 <Ionicons name="location-outline" size={14} color={COLORS.primary} />
                 <Text style={styles.metaChipText}>{recipe.area}</Text>
               </View>
             )}
-            {recipe.servings && (
+            {!!recipe.servings && (
               <View style={styles.metaChip}>
                 <Ionicons name="people-outline" size={14} color={COLORS.primary} />
                 <Text style={styles.metaChipText}>{recipe.servings} servings</Text>
               </View>
             )}
-            {recipe.readyInMinutes && recipe.readyInMinutes < 2880 && (
+            {!!recipe.readyInMinutes && recipe.readyInMinutes < 2880 && (
               <View style={styles.metaChip}>
                 <Ionicons name="time-outline" size={14} color={COLORS.primary} />
                 <Text style={styles.metaChipText}>
@@ -111,7 +111,7 @@ export default function RecipeDetailScreen() {
             )}
           </View>
 
-          {recipe.tags && (
+          {!!recipe.tags && (
             <View style={styles.tagsRow}>
               {recipe.tags.split(',').map((tag) => (
                 <View key={tag} style={styles.tagChip}>
@@ -166,7 +166,7 @@ export default function RecipeDetailScreen() {
             <Text style={styles.instructions}>{recipe.instructions}</Text>
           </View>
 
-          {recipe.youtube && (
+          {!!recipe.youtube && (
             <View style={styles.actionsWrap}>
               <Button
                 title="Watch on YouTube"

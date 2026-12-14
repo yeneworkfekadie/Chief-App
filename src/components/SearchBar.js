@@ -25,11 +25,11 @@ const SearchBar = ({ placeholder = 'Search recipes...', onSearch, value, onChang
         onSubmitEditing={() => onSearch(value)}
         returnKeyType="search"
       />
-      {value && value.length > 0 && (
+      {value && value.length > 0 ? (
         <TouchableOpacity onPress={handleClear} style={styles.clearButton}>
           <Ionicons name="close-circle" size={20} color={COLORS.textLight} />
         </TouchableOpacity>
-      )}
+      ) : null}
     </View>
   );
 };

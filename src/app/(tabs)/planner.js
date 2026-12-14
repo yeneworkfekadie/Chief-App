@@ -103,7 +103,7 @@ export default function PlannerScreen() {
                 <Text style={styles.mealTitle} numberOfLines={2}>
                   {item.title}
                 </Text>
-                {item.area && <Text style={styles.mealMeta}>{item.area}</Text>}
+                {!!item.area && <Text style={styles.mealMeta}>{item.area}</Text>}
               </View>
               <TouchableOpacity
                 style={styles.removeButton}
