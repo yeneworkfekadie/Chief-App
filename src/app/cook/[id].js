@@ -17,9 +17,12 @@ import { useKeepAwake } from 'expo-keep-awake';
 import Button from '../../components/Button';
 import { getRecipeById } from '../../services/api';
 import { parseSteps } from '../../utils/recipeSteps';
-import { COLORS, SPACING, BORDER_RADIUS } from '../../constants/theme';
+import { SPACING, BORDER_RADIUS } from '../../constants/theme';
+import { useTheme } from '../../context/ThemeContext';
 
 export default function CookScreen() {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const { id } = useLocalSearchParams();
   const [recipe, setRecipe] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -101,7 +104,7 @@ export default function CookScreen() {
     <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
       <View style={styles.topBar}>
         <TouchableOpacity onPress={() => router.back()} style={styles.closeButton} hitSlop={8}>
-          <Ionicons name="close" size={28} color={COLORS.text} />
+          <Ionicons name="close" size={28} color={colors.text} />
         </TouchableOpacity>
         <View style={styles.titleWrap}>
           <Text style={styles.title} numberOfLines={1}>
@@ -122,11 +125,11 @@ export default function CookScreen() {
 
       {loading ? (
         <View style={styles.center}>
-          <ActivityIndicator size="large" color={COLORS.primary} />
+          <ActivityIndicator size="large" color={colors.primary} />
         </View>
       ) : error || !recipe ? (
         <View style={styles.center}>
-          <Ionicons name="alert-circle-outline" size={56} color={COLORS.textLight} />
+          <Ionicons name="alert-circle-outline" size={56} color={colors.textLight} />
           <Text style={styles.errorText}>{error || 'Recipe not found.'}</Text>
           <Button title="Go Back" variant="outline" onPress={() => router.back()} />
         </View>
@@ -146,7 +149,7 @@ export default function CookScreen() {
                       activeOpacity={0.7}
                     >
                       <View style={[styles.checkBox, checked && styles.checkBoxChecked]}>
-                        {checked && <Ionicons name="checkmark" size={14} color={COLORS.white} />}
+                        {checked && <Ionicons name="checkmark" size={14} color={colors.white} />}
                       </View>
                       <Text style={[styles.ingredientText, checked && styles.ingredientChecked]}>
                         {ing.measure ? `${ing.measure} ` : ''}
@@ -167,7 +170,7 @@ export default function CookScreen() {
               <View style={styles.timerRow}>
                 {timerEnd ? (
                   <View style={styles.timerActive}>
-                    <Ionicons name="timer" size={20} color={COLORS.secondary} />
+                    <Ionicons name="timer" size={20} color={colors.secondary} />
                     <Text style={styles.timerText}>{formatTime(timerRemaining)}</Text>
                     <TouchableOpacity onPress={() => setTimerEnd(null)} hitSlop={8}>
                       <Text style={styles.timerCancel}>Cancel</Text>
@@ -230,10 +233,10 @@ export default function CookScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: colors.background,
   },
   topBar: {
     flexDirection: 'row',
@@ -253,23 +256,23 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 17,
     fontWeight: '700',
-    color: COLORS.text,
+    color: colors.text,
   },
   stepCounter: {
     fontSize: 12,
-    color: COLORS.textLight,
+    color: colors.textLight,
     marginTop: 1,
   },
   progressTrack: {
     height: 4,
-    backgroundColor: COLORS.border,
+    backgroundColor: colors.border,
     marginHorizontal: SPACING.lg,
     borderRadius: 2,
     overflow: 'hidden',
   },
   progressFill: {
     height: '100%',
-    backgroundColor: COLORS.primary,
+    backgroundColor: colors.primary,
     borderRadius: 2,
   },
   center: {
@@ -280,7 +283,7 @@ const styles = StyleSheet.create({
     padding: SPACING.lg,
   },
   errorText: {
-    color: COLORS.textSecondary,
+    color: colors.textSecondary,
     textAlign: 'center',
   },
   stepContent: {
@@ -288,12 +291,12 @@ const styles = StyleSheet.create({
     paddingBottom: SPACING.md,
   },
   stepCard: {
-    backgroundColor: COLORS.surface,
+    backgroundColor: colors.surface,
     borderRadius: BORDER_RADIUS.xl,
     padding: SPACING.xl,
     ...Platform.select({
       ios: {
-        shadowColor: COLORS.black,
+        shadowColor: colors.black,
         shadowOffset: { width: 0, height: 4 },
         shadowOpacity: 0.08,
         shadowRadius: 8,
@@ -304,7 +307,7 @@ const styles = StyleSheet.create({
   stepLabel: {
     fontSize: 13,
     fontWeight: '700',
-    color: COLORS.primary,
+    color: colors.primary,
     textTransform: 'uppercase',
     letterSpacing: 1,
     marginBottom: SPACING.sm,
@@ -312,7 +315,7 @@ const styles = StyleSheet.create({
   stepText: {
     fontSize: 20,
     lineHeight: 30,
-    color: COLORS.text,
+    color: colors.text,
   },
   timerRow: {
     marginTop: SPACING.md,
@@ -322,21 +325,21 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: SPACING.sm,
-    backgroundColor: COLORS.surface,
+    backgroundColor: colors.surface,
     borderRadius: BORDER_RADIUS.round,
     borderWidth: 1,
-    borderColor: COLORS.secondary,
+    borderColor: colors.secondary,
     paddingHorizontal: SPACING.lg,
     paddingVertical: SPACING.sm,
   },
   timerText: {
     fontSize: 22,
     fontWeight: '800',
-    color: COLORS.secondary,
+    color: colors.secondary,
     fontVariant: ['tabular-nums'],
   },
   timerCancel: {
-    color: COLORS.textLight,
+    color: colors.textLight,
     fontWeight: '600',
     marginLeft: SPACING.sm,
   },
@@ -345,10 +348,10 @@ const styles = StyleSheet.create({
     height: 160,
     borderRadius: BORDER_RADIUS.lg,
     marginTop: SPACING.md,
-    backgroundColor: COLORS.border,
+    backgroundColor: colors.border,
   },
   ingredientsPanel: {
-    backgroundColor: COLORS.surface,
+    backgroundColor: colors.surface,
     borderRadius: BORDER_RADIUS.lg,
     padding: SPACING.md,
     marginBottom: SPACING.md,
@@ -356,7 +359,7 @@ const styles = StyleSheet.create({
   ingredientsTitle: {
     fontSize: 15,
     fontWeight: '700',
-    color: COLORS.text,
+    color: colors.text,
     marginBottom: SPACING.sm,
   },
   ingredientRow: {
@@ -369,23 +372,23 @@ const styles = StyleSheet.create({
     height: 22,
     borderRadius: 6,
     borderWidth: 2,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: SPACING.sm,
   },
   checkBoxChecked: {
-    backgroundColor: COLORS.success,
-    borderColor: COLORS.success,
+    backgroundColor: colors.success,
+    borderColor: colors.success,
   },
   ingredientText: {
     flex: 1,
     fontSize: 15,
-    color: COLORS.text,
+    color: colors.text,
   },
   ingredientChecked: {
     textDecorationLine: 'line-through',
-    color: COLORS.textLight,
+    color: colors.textLight,
   },
   footer: {
     paddingHorizontal: SPACING.lg,
