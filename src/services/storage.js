@@ -21,9 +21,66 @@ export async function saveRecipe(recipe) {
   return updated;
 }
 
+export async function updateRecipe(recipe) {
+  const recipes = await getSavedRecipes();
+  const updated = recipes.map((r) => (r.id === recipe.id ? recipe : r));
+  await AsyncStorage.setItem(SAVED_RECIPES_KEY, JSON.stringify(updated));
+  return updated;
+}
+
 export async function removeRecipe(id) {
   const recipes = await getSavedRecipes();
   const updated = recipes.filter((r) => r.id !== id);
   await AsyncStorage.setItem(SAVED_RECIPES_KEY, JSON.stringify(updated));
   return updated;
+}
+
+// ---- Recipe meta (ratings & notes) ----
+
+const RECIPE_META_KEY = 'chefapp.recipeMeta';
+
+export async function getRecipeMeta() {
+  try {
+    const raw = await AsyncStorage.getItem(RECIPE_META_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+}
+
+export async function setRecipeMeta(id, meta) {
+  const all = await getRecipeMeta();
+  all[id] = { ...(all[id] || {}), ...meta };
+  await AsyncStorage.setItem(RECIPE_META_KEY, JSON.stringify(all));
+  return all[id];
+}
+
+// ---- Offline recipe cache ----
+
+const RECIPE_CACHE_KEY = 'chefapp.recipeCache';
+const CACHE_LIMIT = 100;
+
+export async function getCachedRecipe(id) {
+  try {
+    const raw = await AsyncStorage.getItem(RECIPE_CACHE_KEY);
+    const cache = raw ? JSON.parse(raw) : {};
+    return cache[id] || null;
+  } catch {
+    return null;
+  }
+}
+
+export async function cacheRecipe(recipe) {
+  try {
+    const raw = await AsyncStorage.getItem(RECIPE_CACHE_KEY);
+    const cache = raw ? JSON.parse(raw) : {};
+    cache[recipe.id] = recipe;
+    const keys = Object.keys(cache);
+    if (keys.length > CACHE_LIMIT) {
+      keys.slice(0, keys.length - CACHE_LIMIT).forEach((k) => delete cache[k]);
+    }
+    await AsyncStorage.setItem(RECIPE_CACHE_KEY, JSON.stringify(cache));
+  } catch {
+    // cache is best-effort
+  }
 }
