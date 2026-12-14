@@ -10,17 +10,17 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import Header from '../components/Header';
-import RecipeCard from '../components/RecipeCard';
-import { useSavedRecipes } from '../context/SavedContext';
-import { COLORS, SPACING } from '../constants/theme';
+import Header from '../../components/Header';
+import RecipeCard from '../../components/RecipeCard';
+import { useSavedRecipes } from '../../context/SavedContext';
+import { COLORS, SPACING } from '../../constants/theme';
 
 export default function SavedScreen() {
   const { recipes, loaded, isSaved, toggleRecipe } = useSavedRecipes();
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      <Header title="Saved Recipes" showBack onBackPress={() => router.back()} />
+      <Header title="Saved Recipes" />
 
       {!loaded ? (
         <View style={styles.center}>
@@ -33,7 +33,7 @@ export default function SavedScreen() {
           <Text style={styles.emptySubtext}>
             Tap the bookmark icon on any recipe to save it here
           </Text>
-          <TouchableOpacity onPress={() => router.back()} style={styles.browseButton}>
+          <TouchableOpacity onPress={() => router.push('/')} style={styles.browseButton}>
             <Text style={styles.browseText}>Browse Recipes</Text>
           </TouchableOpacity>
         </View>
