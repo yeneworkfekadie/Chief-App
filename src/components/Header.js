@@ -17,7 +17,6 @@ const Header = ({ title, showBack, onBackPress, rightComponent }) => {
         </View>
         
         <View style={styles.titleContainer}>
-          <Ionicons name="restaurant" size={24} color={COLORS.primary} style={styles.icon} />
           <Text style={styles.title}>{title || 'My Recipes'}</Text>
         </View>
         
@@ -71,9 +70,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flex: 2,
     justifyContent: 'center',
-  },
-  icon: {
-    marginRight: SPACING.sm,
   },
   title: {
     fontSize: FONTS.sizes.lg,
