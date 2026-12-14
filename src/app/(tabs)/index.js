@@ -48,7 +48,14 @@ const SEARCH_MODES = [
   { key: 'ingredient', label: 'By Ingredient', icon: 'basket' },
 ];
 
+function dayOfYear() {
+  const now = new Date();
+  const start = new Date(now.getFullYear(), 0, 0);
+  return Math.floor((now - start) / 86400000);
+}
+
 export default function HomeScreen() {
+  const dailyRecipe = ethiopianRecipes[dayOfYear() % ethiopianRecipes.length];
   const [mode, setMode] = useState('name');
   const [query, setQuery] = useState('');
   const [ingredients, setIngredients] = useState([]);
@@ -232,6 +239,10 @@ export default function HomeScreen() {
             <Text style={styles.greetingTitle}>Selam! What are we cooking?</Text>
             <Text style={styles.greetingSub}>Explore Ethiopian classics or search thousands of recipes</Text>
           </View>
+          <RecipeOfDay
+            recipe={dailyRecipe}
+            onPress={(recipe) => router.push(`/recipe/${recipe.id}`)}
+          />
           <EthiopianRail onPressRecipe={(recipe) => router.push(`/recipe/${recipe.id}`)} />
         </>
       )}
@@ -239,11 +250,15 @@ export default function HomeScreen() {
   );
 }
 
-function EthiopianCard({ recipe, color, onPress }) {
+function EthiopianCard({ recipe, color, onPress, wide }) {
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
   return (
-    <TouchableOpacity style={styles.ethCard} onPress={() => onPress(recipe)} activeOpacity={0.85}>
+    <TouchableOpacity
+      style={[styles.ethCard, wide && styles.ethCardWide]}
+      onPress={() => onPress(recipe)}
+      activeOpacity={0.85}
+    >
       {recipe.image ? (
         <Image source={recipeImageSource(recipe)} style={styles.ethCardBanner} resizeMode="cover" />
       ) : (
@@ -280,6 +295,18 @@ function EthiopianCard({ recipe, color, onPress }) {
         </View>
       </View>
     </TouchableOpacity>
+  );
+}
+
+function RecipeOfDay({ recipe, onPress }) {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
+  const color = DISH_COLORS[ethiopianRecipes.indexOf(recipe) % DISH_COLORS.length];
+  return (
+    <View style={styles.dailyWrap}>
+      <Text style={styles.dailyTitle}>Recipe of the Day</Text>
+      <EthiopianCard recipe={recipe} color={color} onPress={onPress} wide />
+    </View>
   );
 }
 
@@ -447,6 +474,16 @@ const createStyles = (colors) => StyleSheet.create({
     color: colors.textSecondary,
     marginTop: 2,
   },
+  dailyWrap: {
+    paddingHorizontal: SPACING.lg,
+    marginBottom: SPACING.sm,
+  },
+  dailyTitle: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: colors.text,
+    marginBottom: SPACING.sm,
+  },
   ethSection: {
     flex: 1,
     paddingTop: SPACING.sm,
@@ -510,6 +547,10 @@ const createStyles = (colors) => StyleSheet.create({
     borderColor: colors.border,
     marginRight: SPACING.sm,
     overflow: 'hidden',
+  },
+  ethCardWide: {
+    width: '100%',
+    marginRight: 0,
   },
   ethCardBanner: {
     width: '100%',
