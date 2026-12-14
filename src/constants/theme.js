@@ -1,23 +1,24 @@
 // Theme constants for the Recipe App
 export const COLORS = {
-  primary: '#E05B3A',      // Terracotta - main brand color
-  secondary: '#2EC4B6',    // Teal - accent color
-  gold: '#E9A13B',         // Warm gold accent
-  earth: '#7A4E2D',        // Deep brown for text accents
-  background: '#FAF6F1',   // Warm cream background
-  surface: '#FFFFFF',      // Card backgrounds
-  text: '#2B2118',         // Warm primary text
-  textSecondary: '#6B5D4F', // Warm secondary text
-  textLight: '#A3968A',    // Warm light text
-  border: '#EDE4D8',       // Warm border color
-  error: '#FF5252',        // Error color
-  success: '#4CAF50',      // Success color
+  primary: '#1C1917',       // Near-black - primary actions
+  secondary: '#0D9488',     // Teal - accent for cooking/highlights
+  accent: '#EA580C',        // Warm orange - sparing highlights
+  gold: '#B45309',          // Muted amber for tags
+  earth: '#57534E',         // Warm gray-brown
+  background: '#FAFAF9',    // Off-white
+  surface: '#FFFFFF',       // Card backgrounds
+  text: '#1C1917',          // Primary text
+  textSecondary: '#78716C', // Secondary text
+  textLight: '#A8A29E',     // Light text
+  border: '#E7E5E4',        // Border color
+  error: '#DC2626',         // Error color
+  success: '#16A34A',       // Success color
   white: '#FFFFFF',
   black: '#000000',
 };
 
-// Accent palette used to give Ethiopian dish cards distinct colors
-export const DISH_COLORS = ['#E05B3A', '#2EC4B6', '#E9A13B', '#7A4E2D', '#C94F6D', '#5B8C5A'];
+// Muted accent palette for Ethiopian dish cards
+export const DISH_COLORS = ['#EA580C', '#0D9488', '#78716C', '#B45309', '#9F1239', '#4D7C0F'];
 
 export const FONTS = {
   regular: 'System',
