@@ -120,3 +120,49 @@ export async function setHouseholdSize(size) {
   await AsyncStorage.setItem(HOUSEHOLD_KEY, String(size));
   return size;
 }
+
+// ---- Units preference ----
+
+const UNITS_KEY = 'chefapp.units';
+
+export async function getUnits() {
+  try {
+    const raw = await AsyncStorage.getItem(UNITS_KEY);
+    return raw === 'metric' ? 'metric' : 'us';
+  } catch {
+    return 'us';
+  }
+}
+
+export async function setUnits(units) {
+  await AsyncStorage.setItem(UNITS_KEY, units);
+  return units;
+}
+
+// ---- Cook history ----
+
+const COOKED_KEY = 'chefapp.cooked';
+const COOKED_LIMIT = 20;
+
+export async function getCookedHistory() {
+  try {
+    const raw = await AsyncStorage.getItem(COOKED_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function addCookedRecipe(recipeId) {
+  try {
+    const history = await getCookedHistory();
+    const updated = [
+      { id: recipeId, cookedAt: Date.now() },
+      ...history.filter((h) => h.id !== recipeId),
+    ].slice(0, COOKED_LIMIT);
+    await AsyncStorage.setItem(COOKED_KEY, JSON.stringify(updated));
+    return updated;
+  } catch {
+    return [];
+  }
+}
