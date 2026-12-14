@@ -22,6 +22,7 @@ import { useSavedRecipes } from '../../context/SavedContext';
 import { useMealPlan, dateKeyFor } from '../../context/PlanContext';
 import { getRecipeById } from '../../services/api';
 import { getRecipeMeta, setRecipeMeta } from '../../services/storage';
+import { recipeImageSource } from '../../utils/images';
 import { SPACING, BORDER_RADIUS } from '../../constants/theme';
 import { useTheme } from '../../context/ThemeContext';
 
@@ -139,7 +140,7 @@ export default function RecipeDetailScreen() {
       ) : (
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
           {recipe.image ? (
-            <Image source={{ uri: recipe.image }} style={styles.image} resizeMode="cover" />
+            <Image source={recipeImageSource(recipe)} style={styles.image} resizeMode="cover" />
           ) : (
             <View style={styles.placeholderImage}>
               <Ionicons name="restaurant" size={56} color={colors.primary} />
