@@ -41,13 +41,20 @@ export default function RecipeDetailScreen() {
   const [rating, setRating] = useState(0);
   const [note, setNote] = useState('');
   const [noteText, setNoteText] = useState('');
+  const [prevId, setPrevId] = useState(id);
 
-  useEffect(() => {
-    let mounted = true;
+  if (prevId !== id) {
+    setPrevId(id);
+    setRecipe(null);
     setLoading(true);
+    setError(null);
     setRating(0);
     setNote('');
     setNoteText('');
+  }
+
+  useEffect(() => {
+    let mounted = true;
     getRecipeById(id)
       .then((meal) => {
         if (mounted) {
