@@ -18,9 +18,12 @@ import Header from '../../components/Header';
 import { useMealPlan, getWeekDays, dateKeyFor } from '../../context/PlanContext';
 import { useSavedRecipes } from '../../context/SavedContext';
 import { getRecipeById } from '../../services/api';
-import { COLORS, SPACING, BORDER_RADIUS } from '../../constants/theme';
+import { SPACING, BORDER_RADIUS } from '../../constants/theme';
+import { useTheme } from '../../context/ThemeContext';
 
 export default function PlannerScreen() {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const { plan, loaded, addMeal, removeMeal } = useMealPlan();
   const { recipes: savedRecipes } = useSavedRecipes();
   const [weekOffset, setWeekOffset] = useState(0);
@@ -47,7 +50,7 @@ export default function PlannerScreen() {
 
       <View style={styles.weekNav}>
         <TouchableOpacity onPress={() => setWeekOffset((w) => w - 1)} style={styles.weekNavButton} hitSlop={8}>
-          <Ionicons name="chevron-back" size={22} color={COLORS.text} />
+          <Ionicons name="chevron-back" size={22} color={colors.text} />
         </TouchableOpacity>
         <Text style={styles.weekRange}>
           {days[0].date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} –{' '}
@@ -55,7 +58,7 @@ export default function PlannerScreen() {
           {weekOffset === 0 ? ' · This week' : ''}
         </Text>
         <TouchableOpacity onPress={() => setWeekOffset((w) => w + 1)} style={styles.weekNavButton} hitSlop={8}>
-          <Ionicons name="chevron-forward" size={22} color={COLORS.text} />
+          <Ionicons name="chevron-forward" size={22} color={colors.text} />
         </TouchableOpacity>
       </View>
 
@@ -98,11 +101,11 @@ export default function PlannerScreen() {
 
       {!loaded ? (
         <View style={styles.center}>
-          <ActivityIndicator size="large" color={COLORS.primary} />
+          <ActivityIndicator size="large" color={colors.primary} />
         </View>
       ) : dayMeals.length === 0 ? (
         <View style={styles.center}>
-          <Ionicons name="calendar-outline" size={56} color={COLORS.textLight} />
+          <Ionicons name="calendar-outline" size={56} color={colors.textLight} />
           <Text style={styles.emptyTitle}>Nothing planned</Text>
           <Text style={styles.emptySubtext}>Add a meal to this day</Text>
         </View>
@@ -128,7 +131,7 @@ export default function PlannerScreen() {
                 onPress={() => removeMeal(selectedDay, item.id)}
                 hitSlop={8}
               >
-                <Ionicons name="close-circle" size={24} color={COLORS.textLight} />
+                <Ionicons name="close-circle" size={24} color={colors.textLight} />
               </TouchableOpacity>
             </TouchableOpacity>
           )}
@@ -138,7 +141,7 @@ export default function PlannerScreen() {
       )}
 
       <TouchableOpacity style={styles.addButton} onPress={() => setPickerVisible(true)}>
-        <Ionicons name="add" size={24} color={COLORS.white} />
+        <Ionicons name="add" size={24} color={colors.white} />
         <Text style={styles.addButtonText}>Add Meal</Text>
       </TouchableOpacity>
 
@@ -159,12 +162,12 @@ export default function PlannerScreen() {
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Add to {selectedDay}</Text>
               <TouchableOpacity onPress={() => setPickerVisible(false)}>
-                <Ionicons name="close" size={26} color={COLORS.text} />
+                <Ionicons name="close" size={26} color={colors.text} />
               </TouchableOpacity>
             </View>
             {savedRecipes.length === 0 ? (
               <View style={styles.modalEmpty}>
-                <Ionicons name="bookmark-outline" size={40} color={COLORS.textLight} />
+                <Ionicons name="bookmark-outline" size={40} color={colors.textLight} />
                 <Text style={styles.emptySubtext}>
                   No saved recipes yet. Save recipes from Discover first.
                 </Text>
@@ -182,7 +185,7 @@ export default function PlannerScreen() {
                     <Text style={styles.pickerTitle} numberOfLines={2}>
                       {item.title}
                     </Text>
-                    <Ionicons name="add-circle-outline" size={24} color={COLORS.primary} />
+                    <Ionicons name="add-circle-outline" size={24} color={colors.primary} />
                   </TouchableOpacity>
                 )}
                 showsVerticalScrollIndicator={false}
@@ -195,10 +198,10 @@ export default function PlannerScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: colors.background,
   },
   center: {
     flex: 1,
@@ -210,11 +213,11 @@ const styles = StyleSheet.create({
   emptyTitle: {
     fontSize: 18,
     fontWeight: '700',
-    color: COLORS.text,
+    color: colors.text,
     marginTop: SPACING.sm,
   },
   emptySubtext: {
-    color: COLORS.textLight,
+    color: colors.textLight,
     textAlign: 'center',
   },
   weekNav: {
@@ -230,7 +233,7 @@ const styles = StyleSheet.create({
   weekRange: {
     fontSize: 14,
     fontWeight: '600',
-    color: COLORS.textSecondary,
+    color: colors.textSecondary,
   },
   weekStrip: {
     flexGrow: 0,
@@ -244,28 +247,28 @@ const styles = StyleSheet.create({
     marginRight: SPACING.sm,
     borderRadius: BORDER_RADIUS.lg,
     borderWidth: 1,
-    borderColor: COLORS.border,
-    backgroundColor: COLORS.surface,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
     minWidth: 56,
   },
   dayChipActive: {
-    backgroundColor: COLORS.primary,
-    borderColor: COLORS.primary,
+    backgroundColor: colors.primary,
+    borderColor: colors.primary,
   },
   dayWeekday: {
     fontSize: 11,
     fontWeight: '600',
-    color: COLORS.textSecondary,
+    color: colors.textSecondary,
     textTransform: 'uppercase',
   },
   dayNumber: {
     fontSize: 20,
     fontWeight: '700',
-    color: COLORS.text,
+    color: colors.text,
     marginTop: 2,
   },
   dayTextActive: {
-    color: COLORS.white,
+    color: colors.white,
   },
   dayBadge: {
     position: 'absolute',
@@ -274,18 +277,18 @@ const styles = StyleSheet.create({
     minWidth: 20,
     height: 20,
     borderRadius: 10,
-    backgroundColor: COLORS.secondary,
+    backgroundColor: colors.secondary,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 5,
   },
   dayBadgeActive: {
-    backgroundColor: COLORS.white,
+    backgroundColor: colors.white,
   },
   dayBadgeText: {
     fontSize: 11,
     fontWeight: '700',
-    color: COLORS.white,
+    color: colors.white,
   },
   dayHeader: {
     flexDirection: 'row',
@@ -297,11 +300,11 @@ const styles = StyleSheet.create({
   dayTitle: {
     fontSize: 18,
     fontWeight: '700',
-    color: COLORS.text,
+    color: colors.text,
   },
   dayCount: {
     fontSize: 13,
-    color: COLORS.textSecondary,
+    color: colors.textSecondary,
   },
   listContent: {
     paddingHorizontal: SPACING.lg,
@@ -311,7 +314,7 @@ const styles = StyleSheet.create({
   mealRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: COLORS.surface,
+    backgroundColor: colors.surface,
     borderRadius: BORDER_RADIUS.lg,
     padding: SPACING.sm,
     marginBottom: SPACING.sm,
@@ -320,7 +323,7 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: BORDER_RADIUS.md,
-    backgroundColor: COLORS.border,
+    backgroundColor: colors.border,
   },
   mealInfo: {
     flex: 1,
@@ -329,11 +332,11 @@ const styles = StyleSheet.create({
   mealTitle: {
     fontSize: 15,
     fontWeight: '600',
-    color: COLORS.text,
+    color: colors.text,
   },
   mealMeta: {
     fontSize: 12,
-    color: COLORS.textLight,
+    color: colors.textLight,
     marginTop: 2,
   },
   removeButton: {
@@ -346,13 +349,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: SPACING.xs,
-    backgroundColor: COLORS.primary,
+    backgroundColor: colors.primary,
     borderRadius: BORDER_RADIUS.round,
     paddingVertical: SPACING.sm + 2,
     paddingHorizontal: SPACING.xl,
     ...Platform.select({
       ios: {
-        shadowColor: COLORS.black,
+        shadowColor: colors.black,
         shadowOffset: { width: 0, height: 4 },
         shadowOpacity: 0.2,
         shadowRadius: 6,
@@ -361,7 +364,7 @@ const styles = StyleSheet.create({
     }),
   },
   addButtonText: {
-    color: COLORS.white,
+    color: colors.white,
     fontWeight: '700',
     fontSize: 15,
   },
@@ -370,7 +373,7 @@ const styles = StyleSheet.create({
     bottom: SPACING.sm,
     alignSelf: 'center',
     fontSize: 12,
-    color: COLORS.textLight,
+    color: colors.textLight,
   },
   modalOverlay: {
     flex: 1,
@@ -378,7 +381,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   modalContent: {
-    backgroundColor: COLORS.background,
+    backgroundColor: colors.background,
     borderTopLeftRadius: BORDER_RADIUS.xl,
     borderTopRightRadius: BORDER_RADIUS.xl,
     maxHeight: '70%',
@@ -390,12 +393,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: SPACING.lg,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.border,
+    borderBottomColor: colors.border,
   },
   modalTitle: {
     fontSize: 18,
     fontWeight: '700',
-    color: COLORS.text,
+    color: colors.text,
   },
   modalEmpty: {
     alignItems: 'center',
@@ -412,7 +415,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 15,
     fontWeight: '600',
-    color: COLORS.text,
+    color: colors.text,
     marginLeft: SPACING.sm,
   },
 });
