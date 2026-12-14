@@ -23,7 +23,11 @@ import { COLORS, SPACING, BORDER_RADIUS } from '../../constants/theme';
 export default function PlannerScreen() {
   const { plan, loaded, addMeal, removeMeal } = useMealPlan();
   const { recipes: savedRecipes } = useSavedRecipes();
-  const days = useMemo(() => getWeekDays(), []);
+  const [weekOffset, setWeekOffset] = useState(0);
+  const days = useMemo(
+    () => getWeekDays(new Date(Date.now() + weekOffset * 7 * 24 * 60 * 60 * 1000)),
+    [weekOffset]
+  );
   const [selectedDay, setSelectedDay] = useState(dateKeyFor(new Date()));
   const [pickerVisible, setPickerVisible] = useState(false);
 
@@ -40,6 +44,20 @@ export default function PlannerScreen() {
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
       <Header title="Meal Planner" />
+
+      <View style={styles.weekNav}>
+        <TouchableOpacity onPress={() => setWeekOffset((w) => w - 1)} style={styles.weekNavButton} hitSlop={8}>
+          <Ionicons name="chevron-back" size={22} color={COLORS.text} />
+        </TouchableOpacity>
+        <Text style={styles.weekRange}>
+          {days[0].date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} –{' '}
+          {days[6].date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+          {weekOffset === 0 ? ' · This week' : ''}
+        </Text>
+        <TouchableOpacity onPress={() => setWeekOffset((w) => w + 1)} style={styles.weekNavButton} hitSlop={8}>
+          <Ionicons name="chevron-forward" size={22} color={COLORS.text} />
+        </TouchableOpacity>
+      </View>
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.weekStrip}>
         {days.map((day) => {
@@ -198,6 +216,21 @@ const styles = StyleSheet.create({
   emptySubtext: {
     color: COLORS.textLight,
     textAlign: 'center',
+  },
+  weekNav: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: SPACING.md,
+    marginTop: SPACING.sm,
+  },
+  weekNavButton: {
+    padding: SPACING.xs,
+  },
+  weekRange: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: COLORS.textSecondary,
   },
   weekStrip: {
     flexGrow: 0,
