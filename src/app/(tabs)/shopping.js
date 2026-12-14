@@ -47,15 +47,12 @@ export default function ShoppingScreen() {
   const [pantryModalVisible, setPantryModalVisible] = useState(false);
   const [customPantryItem, setCustomPantryItem] = useState('');
 
-  const isPantryItem = (name) =>
-    pantryItems.some((p) => p.toLowerCase() === ingredientKey(name));
-
   const sections = useMemo(() => {
+    const isPantryItem = (name) =>
+      pantryItems.some((p) => p.toLowerCase() === ingredientKey(name));
     const merged = new Map();
-    let count = 0;
     days.forEach((day) => {
       (plan[day.key] || []).forEach((recipe) => {
-        count += 1;
         const factor = householdSize / (recipe.servings || 4);
         (recipe.ingredients || []).forEach((ing) => {
           if (isPantryItem(ing.name)) return;
@@ -214,7 +211,7 @@ export default function ShoppingScreen() {
               </TouchableOpacity>
             </View>
             <Text style={styles.modalSubtext}>
-              Ingredients you always have — they're hidden from the shopping list.
+              Ingredients you always have — they&apos;re hidden from the shopping list.
             </Text>
             <View style={styles.pantryInputRow}>
               <TextInput
