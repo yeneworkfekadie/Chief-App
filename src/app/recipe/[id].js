@@ -16,7 +16,7 @@ import Header from '../../components/Header';
 import Button from '../../components/Button';
 import { useSavedRecipes } from '../../context/SavedContext';
 import { useMealPlan, dateKeyFor } from '../../context/PlanContext';
-import { getMealById } from '../../services/api';
+import { getRecipeById } from '../../services/api';
 import { COLORS, SPACING, BORDER_RADIUS } from '../../constants/theme';
 
 export default function RecipeDetailScreen() {
@@ -31,7 +31,7 @@ export default function RecipeDetailScreen() {
   useEffect(() => {
     let mounted = true;
     setLoading(true);
-    getMealById(id)
+    getRecipeById(id)
       .then((meal) => {
         if (mounted) {
           setRecipe(meal);
@@ -71,7 +71,14 @@ export default function RecipeDetailScreen() {
         </View>
       ) : (
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-          <Image source={{ uri: recipe.image }} style={styles.image} resizeMode="cover" />
+          {recipe.image ? (
+            <Image source={{ uri: recipe.image }} style={styles.image} resizeMode="cover" />
+          ) : (
+            <View style={styles.placeholderImage}>
+              <Ionicons name="restaurant" size={56} color={COLORS.primary} />
+              <Text style={styles.placeholderText}>{recipe.area || 'Ethiopian'}</Text>
+            </View>
+          )}
 
           <View style={styles.metaRow}>
             {recipe.category && (
@@ -169,6 +176,19 @@ const styles = StyleSheet.create({
     width: '100%',
     height: 260,
     backgroundColor: COLORS.border,
+  },
+  placeholderImage: {
+    width: '100%',
+    height: 260,
+    backgroundColor: COLORS.primary + '14',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  placeholderText: {
+    marginTop: SPACING.sm,
+    fontSize: 18,
+    fontWeight: '700',
+    color: COLORS.primary,
   },
   planButtonWrap: {
     marginTop: SPACING.sm,
