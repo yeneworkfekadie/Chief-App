@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   View,
   Text,
@@ -22,9 +22,12 @@ import { useSavedRecipes } from '../../context/SavedContext';
 import { useMealPlan, dateKeyFor } from '../../context/PlanContext';
 import { getRecipeById } from '../../services/api';
 import { getRecipeMeta, setRecipeMeta } from '../../services/storage';
-import { COLORS, SPACING, BORDER_RADIUS } from '../../constants/theme';
+import { SPACING, BORDER_RADIUS } from '../../constants/theme';
+import { useTheme } from '../../context/ThemeContext';
 
 export default function RecipeDetailScreen() {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const { id } = useLocalSearchParams();
   const [recipe, setRecipe] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -117,7 +120,7 @@ export default function RecipeDetailScreen() {
         rightComponent={
           recipe ? (
             <TouchableOpacity onPress={handleShare} style={styles.shareButton} hitSlop={8}>
-              <Ionicons name="share-social-outline" size={22} color={COLORS.text} />
+              <Ionicons name="share-social-outline" size={22} color={colors.text} />
             </TouchableOpacity>
           ) : null
         }
@@ -125,11 +128,11 @@ export default function RecipeDetailScreen() {
 
       {loading ? (
         <View style={styles.center}>
-          <ActivityIndicator size="large" color={COLORS.primary} />
+          <ActivityIndicator size="large" color={colors.primary} />
         </View>
       ) : error || !recipe ? (
         <View style={styles.center}>
-          <Ionicons name="alert-circle-outline" size={56} color={COLORS.textLight} />
+          <Ionicons name="alert-circle-outline" size={56} color={colors.textLight} />
           <Text style={styles.errorText}>{error || 'Recipe not found.'}</Text>
           <Button title="Go Back" variant="outline" onPress={() => router.back()} />
         </View>
@@ -139,7 +142,7 @@ export default function RecipeDetailScreen() {
             <Image source={{ uri: recipe.image }} style={styles.image} resizeMode="cover" />
           ) : (
             <View style={styles.placeholderImage}>
-              <Ionicons name="restaurant" size={56} color={COLORS.primary} />
+              <Ionicons name="restaurant" size={56} color={colors.primary} />
               <Text style={styles.placeholderText}>{recipe.area || 'Ethiopian'}</Text>
             </View>
           )}
@@ -147,25 +150,25 @@ export default function RecipeDetailScreen() {
           <View style={styles.metaRow}>
             {!!recipe.category && (
               <View style={styles.metaChip}>
-                <Ionicons name="pricetag-outline" size={14} color={COLORS.primary} />
+                <Ionicons name="pricetag-outline" size={14} color={colors.primary} />
                 <Text style={styles.metaChipText}>{recipe.category}</Text>
               </View>
             )}
             {!!recipe.area && (
               <View style={styles.metaChip}>
-                <Ionicons name="location-outline" size={14} color={COLORS.primary} />
+                <Ionicons name="location-outline" size={14} color={colors.primary} />
                 <Text style={styles.metaChipText}>{recipe.area}</Text>
               </View>
             )}
             {!!recipe.servings && (
               <View style={styles.metaChip}>
-                <Ionicons name="people-outline" size={14} color={COLORS.primary} />
+                <Ionicons name="people-outline" size={14} color={colors.primary} />
                 <Text style={styles.metaChipText}>{recipe.servings} servings</Text>
               </View>
             )}
             {!!recipe.readyInMinutes && recipe.readyInMinutes < 2880 && (
               <View style={styles.metaChip}>
-                <Ionicons name="time-outline" size={14} color={COLORS.primary} />
+                <Ionicons name="time-outline" size={14} color={colors.primary} />
                 <Text style={styles.metaChipText}>
                   {recipe.readyInMinutes >= 60
                     ? `${Math.round(recipe.readyInMinutes / 60)}h`
@@ -193,7 +196,7 @@ export default function RecipeDetailScreen() {
                   <Ionicons
                     name={star <= rating ? 'star' : 'star-outline'}
                     size={28}
-                    color={star <= rating ? COLORS.gold : COLORS.border}
+                    color={star <= rating ? colors.gold : colors.border}
                   />
                 </TouchableOpacity>
               ))}
@@ -205,7 +208,7 @@ export default function RecipeDetailScreen() {
               onChangeText={setNoteText}
               onBlur={handleNoteSave}
               placeholder="e.g. less berbere for the kids, add more ginger..."
-              placeholderTextColor={COLORS.textLight}
+              placeholderTextColor={colors.textLight}
               multiline
             />
             {!!note && noteText !== note && (
@@ -294,10 +297,10 @@ export default function RecipeDetailScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: colors.background,
   },
   center: {
     flex: 1,
@@ -307,7 +310,7 @@ const styles = StyleSheet.create({
     padding: SPACING.lg,
   },
   errorText: {
-    color: COLORS.textSecondary,
+    color: colors.textSecondary,
     textAlign: 'center',
   },
   content: {
@@ -316,12 +319,12 @@ const styles = StyleSheet.create({
   image: {
     width: '100%',
     height: 260,
-    backgroundColor: COLORS.border,
+    backgroundColor: colors.border,
   },
   placeholderImage: {
     width: '100%',
     height: 260,
-    backgroundColor: COLORS.primary + '14',
+    backgroundColor: colors.primary + '14',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -329,7 +332,7 @@ const styles = StyleSheet.create({
     marginTop: SPACING.sm,
     fontSize: 18,
     fontWeight: '700',
-    color: COLORS.primary,
+    color: colors.primary,
   },
   actionsWrap: {
     paddingHorizontal: SPACING.lg,
@@ -347,7 +350,7 @@ const styles = StyleSheet.create({
     padding: SPACING.xs,
   },
   myNotesCard: {
-    backgroundColor: COLORS.surface,
+    backgroundColor: colors.surface,
     borderRadius: BORDER_RADIUS.lg,
     marginHorizontal: SPACING.lg,
     marginTop: SPACING.md,
@@ -356,7 +359,7 @@ const styles = StyleSheet.create({
   myNotesTitle: {
     fontSize: 13,
     fontWeight: '700',
-    color: COLORS.textSecondary,
+    color: colors.textSecondary,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
     marginBottom: SPACING.xs,
@@ -368,12 +371,12 @@ const styles = StyleSheet.create({
   },
   noteInput: {
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     borderRadius: BORDER_RADIUS.md,
     paddingHorizontal: SPACING.md,
     paddingVertical: SPACING.sm,
     fontSize: 14,
-    color: COLORS.text,
+    color: colors.text,
     minHeight: 60,
     textAlignVertical: 'top',
   },
@@ -382,7 +385,7 @@ const styles = StyleSheet.create({
     marginTop: SPACING.xs,
   },
   noteSaveText: {
-    color: COLORS.secondary,
+    color: colors.secondary,
     fontWeight: '700',
     fontSize: 13,
   },
@@ -394,7 +397,7 @@ const styles = StyleSheet.create({
     marginTop: SPACING.sm,
   },
   tagChip: {
-    backgroundColor: COLORS.gold + '26',
+    backgroundColor: colors.gold + '26',
     borderRadius: BORDER_RADIUS.round,
     paddingHorizontal: SPACING.sm + 2,
     paddingVertical: 4,
@@ -402,7 +405,7 @@ const styles = StyleSheet.create({
   tagText: {
     fontSize: 12,
     fontWeight: '600',
-    color: COLORS.earth,
+    color: colors.earth,
     textTransform: 'capitalize',
   },
   metaRow: {
@@ -415,9 +418,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: COLORS.surface,
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     borderRadius: BORDER_RADIUS.round,
     paddingHorizontal: SPACING.md,
     paddingVertical: 6,
@@ -425,17 +428,17 @@ const styles = StyleSheet.create({
   metaChipText: {
     fontSize: 13,
     fontWeight: '600',
-    color: COLORS.textSecondary,
+    color: colors.textSecondary,
   },
   sectionTitle: {
     fontSize: 18,
     fontWeight: '700',
-    color: COLORS.text,
+    color: colors.text,
     marginTop: SPACING.lg,
     marginHorizontal: SPACING.lg,
   },
   card: {
-    backgroundColor: COLORS.surface,
+    backgroundColor: colors.surface,
     borderRadius: BORDER_RADIUS.lg,
     marginHorizontal: SPACING.lg,
     marginTop: SPACING.sm,
@@ -450,17 +453,17 @@ const styles = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: COLORS.primary,
+    backgroundColor: colors.primary,
     marginRight: SPACING.sm,
   },
   ingredientText: {
     flex: 1,
     fontSize: 15,
-    color: COLORS.text,
+    color: colors.text,
   },
   instructions: {
     fontSize: 15,
     lineHeight: 23,
-    color: COLORS.text,
+    color: colors.text,
   },
 });
