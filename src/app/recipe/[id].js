@@ -8,6 +8,10 @@ import {
   ActivityIndicator,
   TouchableOpacity,
   Linking,
+  Share,
+  TextInput,
+  Platform,
+  Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -17,6 +21,7 @@ import Button from '../../components/Button';
 import { useSavedRecipes } from '../../context/SavedContext';
 import { useMealPlan, dateKeyFor } from '../../context/PlanContext';
 import { getRecipeById } from '../../services/api';
+import { getRecipeMeta, setRecipeMeta } from '../../services/storage';
 import { COLORS, SPACING, BORDER_RADIUS } from '../../constants/theme';
 
 export default function RecipeDetailScreen() {
@@ -24,13 +29,19 @@ export default function RecipeDetailScreen() {
   const [recipe, setRecipe] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const { isSaved, toggleRecipe } = useSavedRecipes();
+  const { isSaved, toggleRecipe, removeSavedRecipe } = useSavedRecipes();
   const { addMeal } = useMealPlan();
   const [planned, setPlanned] = useState(false);
+  const [rating, setRating] = useState(0);
+  const [note, setNote] = useState('');
+  const [noteText, setNoteText] = useState('');
 
   useEffect(() => {
     let mounted = true;
     setLoading(true);
+    setRating(0);
+    setNote('');
+    setNoteText('');
     getRecipeById(id)
       .then((meal) => {
         if (mounted) {
@@ -44,6 +55,14 @@ export default function RecipeDetailScreen() {
       .finally(() => {
         if (mounted) setLoading(false);
       });
+    getRecipeMeta().then((meta) => {
+      const m = meta[id];
+      if (m && mounted) {
+        setRating(m.rating || 0);
+        setNote(m.note || '');
+        setNoteText(m.note || '');
+      }
+    });
     return () => {
       mounted = false;
     };
@@ -51,12 +70,57 @@ export default function RecipeDetailScreen() {
 
   const saved = recipe ? isSaved(recipe.id) : false;
 
+  const handleRate = async (value) => {
+    setRating(value);
+    await setRecipeMeta(recipe.id, { rating: value });
+  };
+
+  const handleNoteSave = async () => {
+    setNote(noteText);
+    await setRecipeMeta(recipe.id, { note: noteText });
+  };
+
+  const handleShare = async () => {
+    const ingredients = (recipe.ingredients || [])
+      .map((i) => `• ${i.measure ? i.measure + ' ' : ''}${i.name}`)
+      .join('\n');
+    try {
+      await Share.share({
+        message: `${recipe.title}\n\nIngredients:\n${ingredients}\n\n${recipe.instructions}`,
+      });
+    } catch {
+      // user cancelled or share unavailable
+    }
+  };
+
+  const handleDelete = () => {
+    const doDelete = async () => {
+      await removeSavedRecipe(recipe.id);
+      router.back();
+    };
+    if (Platform.OS === 'web') {
+      if (window.confirm('Delete this recipe?')) doDelete();
+    } else {
+      Alert.alert('Delete recipe?', 'This cannot be undone.', [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Delete', style: 'destructive', onPress: doDelete },
+      ]);
+    }
+  };
+
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
       <Header
         title={recipe ? recipe.title : 'Recipe'}
         showBack
         onBackPress={() => router.back()}
+        rightComponent={
+          recipe ? (
+            <TouchableOpacity onPress={handleShare} style={styles.shareButton} hitSlop={8}>
+              <Ionicons name="share-social-outline" size={22} color={COLORS.text} />
+            </TouchableOpacity>
+          ) : null
+        }
       />
 
       {loading ? (
@@ -121,6 +185,36 @@ export default function RecipeDetailScreen() {
             </View>
           )}
 
+          <View style={styles.myNotesCard}>
+            <Text style={styles.myNotesTitle}>Your rating</Text>
+            <View style={styles.starsRow}>
+              {[1, 2, 3, 4, 5].map((star) => (
+                <TouchableOpacity key={star} onPress={() => handleRate(star)} hitSlop={6}>
+                  <Ionicons
+                    name={star <= rating ? 'star' : 'star-outline'}
+                    size={28}
+                    color={star <= rating ? COLORS.gold : COLORS.border}
+                  />
+                </TouchableOpacity>
+              ))}
+            </View>
+            <Text style={styles.myNotesTitle}>Personal notes</Text>
+            <TextInput
+              style={styles.noteInput}
+              value={noteText}
+              onChangeText={setNoteText}
+              onBlur={handleNoteSave}
+              placeholder="e.g. less berbere for the kids, add more ginger..."
+              placeholderTextColor={COLORS.textLight}
+              multiline
+            />
+            {!!note && noteText !== note && (
+              <TouchableOpacity onPress={handleNoteSave} style={styles.noteSave}>
+                <Text style={styles.noteSaveText}>Save note</Text>
+              </TouchableOpacity>
+            )}
+          </View>
+
           <View style={styles.actionsWrap}>
             <Button
               title="Start Cooking"
@@ -146,6 +240,24 @@ export default function RecipeDetailScreen() {
                 style={styles.actionButton}
               />
             </View>
+            {!!recipe.isCustom && (
+              <View style={styles.actionRow}>
+                <Button
+                  title="Edit"
+                  icon="create-outline"
+                  variant="outline"
+                  onPress={() => router.push(`/recipe/new?edit=${recipe.id}`)}
+                  style={styles.actionButton}
+                />
+                <Button
+                  title="Delete"
+                  icon="trash-outline"
+                  variant="outline"
+                  onPress={handleDelete}
+                  style={styles.actionButton}
+                />
+              </View>
+            )}
           </View>
 
           <Text style={styles.sectionTitle}>Ingredients</Text>
@@ -230,6 +342,49 @@ const styles = StyleSheet.create({
   },
   actionButton: {
     flex: 1,
+  },
+  shareButton: {
+    padding: SPACING.xs,
+  },
+  myNotesCard: {
+    backgroundColor: COLORS.surface,
+    borderRadius: BORDER_RADIUS.lg,
+    marginHorizontal: SPACING.lg,
+    marginTop: SPACING.md,
+    padding: SPACING.md,
+  },
+  myNotesTitle: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: COLORS.textSecondary,
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+    marginBottom: SPACING.xs,
+  },
+  starsRow: {
+    flexDirection: 'row',
+    gap: 4,
+    marginBottom: SPACING.md,
+  },
+  noteInput: {
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: BORDER_RADIUS.md,
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.sm,
+    fontSize: 14,
+    color: COLORS.text,
+    minHeight: 60,
+    textAlignVertical: 'top',
+  },
+  noteSave: {
+    alignSelf: 'flex-end',
+    marginTop: SPACING.xs,
+  },
+  noteSaveText: {
+    color: COLORS.secondary,
+    fontWeight: '700',
+    fontSize: 13,
   },
   tagsRow: {
     flexDirection: 'row',
