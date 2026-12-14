@@ -6,6 +6,12 @@ import {
   getCheckedItems,
   setCheckedItems,
 } from '../services/planStorage';
+import {
+  getPantryItems,
+  setPantryItems,
+  getHouseholdSize,
+  setHouseholdSize,
+} from '../services/storage';
 
 const PlanContext = createContext(null);
 
@@ -34,12 +40,21 @@ export function getWeekDays(start = new Date()) {
 export function PlanProvider({ children }) {
   const [plan, setPlan] = useState({});
   const [checkedItems, setChecked] = useState([]);
+  const [pantryItems, setPantry] = useState([]);
+  const [householdSize, setHousehold] = useState(4);
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
-    Promise.all([getMealPlan(), getCheckedItems()]).then(([mealPlan, checked]) => {
+    Promise.all([
+      getMealPlan(),
+      getCheckedItems(),
+      getPantryItems(),
+      getHouseholdSize(),
+    ]).then(([mealPlan, checked, pantry, household]) => {
       setPlan(mealPlan);
       setChecked(checked);
+      setPantry(pantry);
+      setHousehold(household);
       setLoaded(true);
     });
   }, []);
@@ -65,9 +80,49 @@ export function PlanProvider({ children }) {
     return updated;
   }, [checkedItems]);
 
+  const togglePantryItem = useCallback(async (itemName) => {
+    const key = itemName.trim().toLowerCase();
+    const exists = pantryItems.some((p) => p.toLowerCase() === key);
+    const updated = exists
+      ? pantryItems.filter((p) => p.toLowerCase() !== key)
+      : [...pantryItems, itemName.trim()];
+    setPantry(updated);
+    await setPantryItems(updated);
+    return updated;
+  }, [pantryItems]);
+
+  const updateHouseholdSize = useCallback(async (size) => {
+    const clamped = Math.min(20, Math.max(1, size));
+    setHousehold(clamped);
+    await setHouseholdSize(clamped);
+    return clamped;
+  }, []);
+
   const value = useMemo(
-    () => ({ plan, loaded, addMeal, removeMeal, checkedItems, toggleChecked }),
-    [plan, loaded, addMeal, removeMeal, checkedItems, toggleChecked]
+    () => ({
+      plan,
+      loaded,
+      addMeal,
+      removeMeal,
+      checkedItems,
+      toggleChecked,
+      pantryItems,
+      togglePantryItem,
+      householdSize,
+      updateHouseholdSize,
+    }),
+    [
+      plan,
+      loaded,
+      addMeal,
+      removeMeal,
+      checkedItems,
+      toggleChecked,
+      pantryItems,
+      togglePantryItem,
+      householdSize,
+      updateHouseholdSize,
+    ]
   );
 
   return <PlanContext.Provider value={value}>{children}</PlanContext.Provider>;
