@@ -16,7 +16,8 @@ import { Ionicons } from '@expo/vector-icons';
 import Header from '../../components/Header';
 import { useMealPlan, getWeekDays } from '../../context/PlanContext';
 import { scaleMeasure, ingredientSection, sectionLabel } from '../../utils/scale';
-import { COLORS, SPACING, BORDER_RADIUS } from '../../constants/theme';
+import { SPACING, BORDER_RADIUS } from '../../constants/theme';
+import { useTheme } from '../../context/ThemeContext';
 
 const PANTRY_SUGGESTIONS = [
   'Salt', 'Sugar', 'Cooking oil', 'Water', 'Flour', 'Black pepper',
@@ -38,6 +39,8 @@ export default function ShoppingScreen() {
     householdSize,
     updateHouseholdSize,
   } = useMealPlan();
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const days = useMemo(() => getWeekDays(), []);
   const [pantryModalVisible, setPantryModalVisible] = useState(false);
   const [customPantryItem, setCustomPantryItem] = useState('');
@@ -111,7 +114,7 @@ export default function ShoppingScreen() {
         activeOpacity={0.7}
       >
         <View style={[styles.checkbox, checked && styles.checkboxChecked]}>
-          {checked && <Ionicons name="checkmark" size={16} color={COLORS.white} />}
+          {checked && <Ionicons name="checkmark" size={16} color={colors.white} />}
         </View>
         <View style={styles.itemInfo}>
           <Text style={[styles.itemName, checked && styles.itemNameChecked]}>
@@ -139,14 +142,14 @@ export default function ShoppingScreen() {
             style={styles.stepperButton}
             disabled={householdSize <= 1}
           >
-            <Ionicons name="remove" size={16} color={COLORS.text} />
+            <Ionicons name="remove" size={16} color={colors.text} />
           </TouchableOpacity>
           <Text style={styles.householdValue}>{householdSize}</Text>
           <TouchableOpacity
             onPress={() => updateHouseholdSize(householdSize + 1)}
             style={styles.stepperButton}
           >
-            <Ionicons name="add" size={16} color={COLORS.text} />
+            <Ionicons name="add" size={16} color={colors.text} />
           </TouchableOpacity>
           <Text style={styles.householdLabel}>people</Text>
         </View>
@@ -154,18 +157,18 @@ export default function ShoppingScreen() {
           style={styles.pantryButton}
           onPress={() => setPantryModalVisible(true)}
         >
-          <Ionicons name="basket-outline" size={16} color={COLORS.textSecondary} />
+          <Ionicons name="basket-outline" size={16} color={colors.textSecondary} />
           <Text style={styles.pantryButtonText}>Pantry ({pantryItems.length})</Text>
         </TouchableOpacity>
       </View>
 
       {!loaded ? (
         <View style={styles.center}>
-          <ActivityIndicator size="large" color={COLORS.primary} />
+          <ActivityIndicator size="large" color={colors.primary} />
         </View>
       ) : totalItems === 0 ? (
         <View style={styles.center}>
-          <Ionicons name="cart-outline" size={56} color={COLORS.textLight} />
+          <Ionicons name="cart-outline" size={56} color={colors.textLight} />
           <Text style={styles.emptyTitle}>Your list is empty</Text>
           <Text style={styles.emptySubtext}>
             Plan some meals and their ingredients will appear here
@@ -204,7 +207,7 @@ export default function ShoppingScreen() {
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Pantry Staples</Text>
               <TouchableOpacity onPress={() => setPantryModalVisible(false)} hitSlop={8}>
-                <Ionicons name="close" size={26} color={COLORS.text} />
+                <Ionicons name="close" size={26} color={colors.text} />
               </TouchableOpacity>
             </View>
             <Text style={styles.modalSubtext}>
@@ -216,12 +219,12 @@ export default function ShoppingScreen() {
                 value={customPantryItem}
                 onChangeText={setCustomPantryItem}
                 placeholder="Add staple, e.g. honey"
-                placeholderTextColor={COLORS.textLight}
+                placeholderTextColor={colors.textLight}
                 onSubmitEditing={addCustomPantryItem}
                 returnKeyType="done"
               />
               <TouchableOpacity style={styles.pantryAddButton} onPress={addCustomPantryItem}>
-                <Ionicons name="add" size={22} color={COLORS.white} />
+                <Ionicons name="add" size={22} color={colors.white} />
               </TouchableOpacity>
             </View>
             <FlatList
@@ -231,7 +234,7 @@ export default function ShoppingScreen() {
               keyExtractor={(item) => item}
               renderItem={({ item }) => (
                 <TouchableOpacity style={styles.pantryRow} onPress={() => togglePantryItem(item)}>
-                  <Ionicons name="add-circle-outline" size={20} color={COLORS.textLight} />
+                  <Ionicons name="add-circle-outline" size={20} color={colors.textLight} />
                   <Text style={styles.pantryRowText}>{item}</Text>
                 </TouchableOpacity>
               )}
@@ -244,7 +247,7 @@ export default function ShoppingScreen() {
                         style={styles.pantryRow}
                         onPress={() => togglePantryItem(item)}
                       >
-                        <Ionicons name="checkmark-circle" size={20} color={COLORS.secondary} />
+                        <Ionicons name="checkmark-circle" size={20} color={colors.secondary} />
                         <Text style={[styles.pantryRowText, styles.pantryRowActive]}>{item}</Text>
                       </TouchableOpacity>
                     ))}
@@ -261,10 +264,10 @@ export default function ShoppingScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: colors.background,
   },
   controlsRow: {
     flexDirection: 'row',
@@ -278,21 +281,21 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: COLORS.surface,
+    backgroundColor: colors.surface,
     borderRadius: BORDER_RADIUS.round,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     paddingHorizontal: SPACING.sm,
     paddingVertical: 4,
   },
   householdLabel: {
     fontSize: 12,
-    color: COLORS.textSecondary,
+    color: colors.textSecondary,
   },
   householdValue: {
     fontSize: 15,
     fontWeight: '700',
-    color: COLORS.text,
+    color: colors.text,
     minWidth: 16,
     textAlign: 'center',
   },
@@ -303,17 +306,17 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: COLORS.surface,
+    backgroundColor: colors.surface,
     borderRadius: BORDER_RADIUS.round,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     paddingHorizontal: SPACING.md,
     paddingVertical: 6,
   },
   pantryButtonText: {
     fontSize: 12,
     fontWeight: '600',
-    color: COLORS.textSecondary,
+    color: colors.textSecondary,
   },
   center: {
     flex: 1,
@@ -325,11 +328,11 @@ const styles = StyleSheet.create({
   emptyTitle: {
     fontSize: 18,
     fontWeight: '700',
-    color: COLORS.text,
+    color: colors.text,
     marginTop: SPACING.sm,
   },
   emptySubtext: {
-    color: COLORS.textLight,
+    color: colors.textLight,
     textAlign: 'center',
   },
   summaryBar: {
@@ -342,11 +345,11 @@ const styles = StyleSheet.create({
   summaryText: {
     fontSize: 13,
     fontWeight: '600',
-    color: COLORS.textSecondary,
+    color: colors.textSecondary,
   },
   summaryChecked: {
     fontSize: 13,
-    color: COLORS.success,
+    color: colors.success,
     fontWeight: '600',
   },
   listContent: {
@@ -356,7 +359,7 @@ const styles = StyleSheet.create({
   sectionHeader: {
     fontSize: 13,
     fontWeight: '700',
-    color: COLORS.textSecondary,
+    color: colors.textSecondary,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
     marginTop: SPACING.md,
@@ -365,7 +368,7 @@ const styles = StyleSheet.create({
   itemRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: COLORS.surface,
+    backgroundColor: colors.surface,
     borderRadius: BORDER_RADIUS.lg,
     padding: SPACING.md,
     marginBottom: SPACING.sm,
@@ -375,13 +378,13 @@ const styles = StyleSheet.create({
     height: 24,
     borderRadius: 6,
     borderWidth: 2,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
   },
   checkboxChecked: {
-    backgroundColor: COLORS.success,
-    borderColor: COLORS.success,
+    backgroundColor: colors.success,
+    borderColor: colors.success,
   },
   itemInfo: {
     flex: 1,
@@ -390,15 +393,15 @@ const styles = StyleSheet.create({
   itemName: {
     fontSize: 15,
     fontWeight: '600',
-    color: COLORS.text,
+    color: colors.text,
   },
   itemNameChecked: {
     textDecorationLine: 'line-through',
-    color: COLORS.textLight,
+    color: colors.textLight,
   },
   itemMeasures: {
     fontSize: 12,
-    color: COLORS.textLight,
+    color: colors.textLight,
     marginTop: 2,
   },
   modalOverlay: {
@@ -407,7 +410,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   modalContent: {
-    backgroundColor: COLORS.background,
+    backgroundColor: colors.background,
     borderTopLeftRadius: BORDER_RADIUS.xl,
     borderTopRightRadius: BORDER_RADIUS.xl,
     maxHeight: '75%',
@@ -419,16 +422,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: SPACING.lg,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.border,
+    borderBottomColor: colors.border,
   },
   modalTitle: {
     fontSize: 18,
     fontWeight: '700',
-    color: COLORS.text,
+    color: colors.text,
   },
   modalSubtext: {
     fontSize: 13,
-    color: COLORS.textLight,
+    color: colors.textLight,
     paddingHorizontal: SPACING.lg,
     paddingTop: SPACING.sm,
   },
@@ -440,19 +443,19 @@ const styles = StyleSheet.create({
   },
   pantryInput: {
     flex: 1,
-    backgroundColor: COLORS.surface,
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     borderRadius: BORDER_RADIUS.md,
     paddingHorizontal: SPACING.md,
     paddingVertical: SPACING.sm,
     fontSize: 14,
-    color: COLORS.text,
+    color: colors.text,
   },
   pantryAddButton: {
     width: 40,
     borderRadius: BORDER_RADIUS.md,
-    backgroundColor: COLORS.primary,
+    backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -465,15 +468,15 @@ const styles = StyleSheet.create({
   },
   pantryRowText: {
     fontSize: 15,
-    color: COLORS.text,
+    color: colors.text,
   },
   pantryRowActive: {
-    color: COLORS.textSecondary,
+    color: colors.textSecondary,
   },
   pantryDivider: {
     fontSize: 12,
     fontWeight: '700',
-    color: COLORS.textLight,
+    color: colors.textLight,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
     paddingHorizontal: SPACING.lg,
