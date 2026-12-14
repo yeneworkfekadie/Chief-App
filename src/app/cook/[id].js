@@ -17,12 +17,14 @@ import { useKeepAwake } from 'expo-keep-awake';
 import Button from '../../components/Button';
 import { getRecipeById } from '../../services/api';
 import { parseSteps } from '../../utils/recipeSteps';
+import { addCookedRecipe } from '../../services/storage';
 import { recipeImageSource } from '../../utils/images';
+import { convertMeasure } from '../../utils/units';
 import { SPACING, BORDER_RADIUS } from '../../constants/theme';
 import { useTheme } from '../../context/ThemeContext';
 
 export default function CookScreen() {
-  const { colors } = useTheme();
+  const { colors, units } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const { id } = useLocalSearchParams();
   const [recipe, setRecipe] = useState(null);
@@ -153,7 +155,7 @@ export default function CookScreen() {
                         {checked && <Ionicons name="checkmark" size={14} color={colors.white} />}
                       </View>
                       <Text style={[styles.ingredientText, checked && styles.ingredientChecked]}>
-                        {ing.measure ? `${ing.measure} ` : ''}
+                        {ing.measure ? `${convertMeasure(ing.measure, units)} ` : ''}
                         {ing.name}
                       </Text>
                     </TouchableOpacity>
@@ -214,7 +216,10 @@ export default function CookScreen() {
                 <Button
                   title="Finish"
                   icon="checkmark-circle"
-                  onPress={() => router.back()}
+                  onPress={async () => {
+                    if (recipe) await addCookedRecipe(recipe.id);
+                    router.back();
+                  }}
                   style={styles.navButton}
                 />
               ) : (
