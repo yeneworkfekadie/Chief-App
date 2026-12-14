@@ -12,19 +12,19 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import Header from '../components/Header';
-import SearchBar from '../components/SearchBar';
-import IngredientInput from '../components/IngredientInput';
-import IngredientList from '../components/IngredientList';
-import RecipeCard from '../components/RecipeCard';
-import Button from '../components/Button';
-import { useSavedRecipes } from '../context/SavedContext';
+import Header from '../../components/Header';
+import SearchBar from '../../components/SearchBar';
+import IngredientInput from '../../components/IngredientInput';
+import IngredientList from '../../components/IngredientList';
+import RecipeCard from '../../components/RecipeCard';
+import Button from '../../components/Button';
+import { useSavedRecipes } from '../../context/SavedContext';
 import {
   searchMealsByName,
   searchMealsByIngredient,
   getRandomMeal,
-} from '../services/api';
-import { COLORS, SPACING } from '../constants/theme';
+} from '../../services/api';
+import { COLORS, SPACING } from '../../constants/theme';
 
 const SEARCH_MODES = [
   { key: 'name', label: 'By Name', icon: 'search' },
@@ -115,14 +115,7 @@ export default function HomeScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      <Header
-        title="ChefApp"
-        rightComponent={
-          <TouchableOpacity onPress={() => router.push('/saved')} style={styles.savedButton}>
-            <Ionicons name="bookmark-outline" size={24} color={COLORS.primary} />
-          </TouchableOpacity>
-        }
-      />
+      <Header title="ChefApp" />
 
       <View style={styles.modeRow}>
         {SEARCH_MODES.map((m) => (
@@ -223,9 +216,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: COLORS.background,
-  },
-  savedButton: {
-    padding: SPACING.xs,
   },
   modeRow: {
     flexDirection: 'row',
