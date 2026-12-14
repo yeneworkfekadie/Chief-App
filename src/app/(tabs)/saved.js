@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
   View,
   Text,
@@ -13,10 +13,13 @@ import { Ionicons } from '@expo/vector-icons';
 import Header from '../../components/Header';
 import RecipeCard from '../../components/RecipeCard';
 import { useSavedRecipes } from '../../context/SavedContext';
-import { COLORS, SPACING } from '../../constants/theme';
+import { SPACING } from '../../constants/theme';
+import { useTheme } from '../../context/ThemeContext';
 
 export default function SavedScreen() {
   const { recipes, loaded, isSaved, toggleRecipe } = useSavedRecipes();
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
@@ -28,18 +31,18 @@ export default function SavedScreen() {
             style={styles.addButton}
             hitSlop={8}
           >
-            <Ionicons name="add-circle" size={26} color={COLORS.primary} />
+            <Ionicons name="add-circle" size={26} color={colors.primary} />
           </TouchableOpacity>
         }
       />
 
       {!loaded ? (
         <View style={styles.center}>
-          <ActivityIndicator size="large" color={COLORS.primary} />
+          <ActivityIndicator size="large" color={colors.primary} />
         </View>
       ) : recipes.length === 0 ? (
         <View style={styles.center}>
-          <Ionicons name="bookmark-outline" size={56} color={COLORS.textLight} />
+          <Ionicons name="bookmark-outline" size={56} color={colors.textLight} />
           <Text style={styles.emptyTitle}>No saved recipes yet</Text>
           <Text style={styles.emptySubtext}>
             Tap the bookmark icon on any recipe to save it here
@@ -68,10 +71,10 @@ export default function SavedScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: colors.background,
   },
   addButton: {
     padding: SPACING.xs,
@@ -86,11 +89,11 @@ const styles = StyleSheet.create({
   emptyTitle: {
     fontSize: 18,
     fontWeight: '700',
-    color: COLORS.text,
+    color: colors.text,
     marginTop: SPACING.sm,
   },
   emptySubtext: {
-    color: COLORS.textLight,
+    color: colors.textLight,
     textAlign: 'center',
   },
   browseButton: {
@@ -98,10 +101,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.lg,
     paddingVertical: SPACING.sm,
     borderRadius: 999,
-    backgroundColor: COLORS.primary,
+    backgroundColor: colors.primary,
   },
   browseText: {
-    color: COLORS.white,
+    color: colors.white,
     fontWeight: '700',
   },
   listContent: {
