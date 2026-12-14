@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import {
   View,
   Text,
@@ -6,20 +6,42 @@ import {
   StyleSheet,
   ActivityIndicator,
   TouchableOpacity,
+  ScrollView,
+  Image,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
+import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import Header from '../../components/Header';
 import RecipeCard from '../../components/RecipeCard';
 import { useSavedRecipes } from '../../context/SavedContext';
-import { SPACING } from '../../constants/theme';
+import { SPACING, BORDER_RADIUS } from '../../constants/theme';
 import { useTheme } from '../../context/ThemeContext';
+import { getCookedHistory } from '../../services/storage';
+import { getRecipeById } from '../../services/api';
+import { recipeImageSource } from '../../utils/images';
 
 export default function SavedScreen() {
   const { recipes, loaded, isSaved, toggleRecipe } = useSavedRecipes();
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
+  const [historyRecipes, setHistoryRecipes] = useState([]);
+
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      getCookedHistory().then(async (history) => {
+        const resolved = await Promise.all(
+          history.slice(0, 10).map((h) => getRecipeById(h.id).catch(() => null))
+        );
+        if (active) setHistoryRecipes(resolved.filter(Boolean));
+      });
+      return () => {
+        active = false;
+      };
+    }, [])
+  );
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
@@ -35,6 +57,41 @@ export default function SavedScreen() {
           </TouchableOpacity>
         }
       />
+
+      {historyRecipes.length > 0 && (
+        <View style={styles.historySection}>
+          <Text style={styles.historyTitle}>Recently Cooked</Text>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.historyRail}
+          >
+            {historyRecipes.map((recipe) => (
+              <TouchableOpacity
+                key={recipe.id}
+                style={styles.historyCard}
+                onPress={() => router.push(`/recipe/${recipe.id}`)}
+                activeOpacity={0.85}
+              >
+                {recipeImageSource(recipe) ? (
+                  <Image
+                    source={recipeImageSource(recipe)}
+                    style={styles.historyImage}
+                    resizeMode="cover"
+                  />
+                ) : (
+                  <View style={[styles.historyImage, styles.historyPlaceholder]}>
+                    <Ionicons name="restaurant" size={24} color={colors.primary} />
+                  </View>
+                )}
+                <Text style={styles.historyName} numberOfLines={2}>
+                  {recipe.title}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+        </View>
+      )}
 
       {!loaded ? (
         <View style={styles.center}>
@@ -78,6 +135,44 @@ const createStyles = (colors) => StyleSheet.create({
   },
   addButton: {
     padding: SPACING.xs,
+  },
+  historySection: {
+    paddingTop: SPACING.sm,
+  },
+  historyTitle: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: colors.text,
+    paddingHorizontal: SPACING.lg,
+    marginBottom: SPACING.sm,
+  },
+  historyRail: {
+    paddingHorizontal: SPACING.lg,
+    gap: SPACING.sm,
+  },
+  historyCard: {
+    width: 120,
+    backgroundColor: colors.surface,
+    borderRadius: BORDER_RADIUS.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    overflow: 'hidden',
+  },
+  historyImage: {
+    width: '100%',
+    height: 90,
+  },
+  historyPlaceholder: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.primary + '14',
+  },
+  historyName: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: colors.text,
+    padding: SPACING.sm,
+    minHeight: 44,
   },
   center: {
     flex: 1,
