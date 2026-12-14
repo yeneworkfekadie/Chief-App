@@ -1,18 +1,23 @@
 // Theme constants for the Recipe App
 export const COLORS = {
-  primary: '#FF6B35',      // Orange - main brand color
+  primary: '#E05B3A',      // Terracotta - main brand color
   secondary: '#2EC4B6',    // Teal - accent color
-  background: '#FAFAFA',   // Light background
+  gold: '#E9A13B',         // Warm gold accent
+  earth: '#7A4E2D',        // Deep brown for text accents
+  background: '#FAF6F1',   // Warm cream background
   surface: '#FFFFFF',      // Card backgrounds
-  text: '#1A1A1A',         // Primary text
-  textSecondary: '#666666', // Secondary text
-  textLight: '#999999',    // Light text
-  border: '#E0E0E0',       // Border color
+  text: '#2B2118',         // Warm primary text
+  textSecondary: '#6B5D4F', // Warm secondary text
+  textLight: '#A3968A',    // Warm light text
+  border: '#EDE4D8',       // Warm border color
   error: '#FF5252',        // Error color
   success: '#4CAF50',      // Success color
   white: '#FFFFFF',
   black: '#000000',
 };
+
+// Accent palette used to give Ethiopian dish cards distinct colors
+export const DISH_COLORS = ['#E05B3A', '#2EC4B6', '#E9A13B', '#7A4E2D', '#C94F6D', '#5B8C5A'];
 
 export const FONTS = {
   regular: 'System',
