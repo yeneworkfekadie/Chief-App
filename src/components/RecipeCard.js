@@ -3,6 +3,7 @@ import { View, Text, Image, TouchableOpacity, StyleSheet, Dimensions, Platform }
 import { Ionicons } from '@expo/vector-icons';
 import { FONTS, SPACING, BORDER_RADIUS } from '../constants/theme';
 import { useTheme } from '../context/ThemeContext';
+import { recipeImageSource } from '../utils/images';
 
 const { width } = Dimensions.get('window');
 const CARD_WIDTH = width - SPACING.lg * 2;
@@ -15,7 +16,7 @@ const RecipeCard = ({ recipe, onPress, onSave, isSaved }) => {
     <TouchableOpacity style={styles.container} onPress={() => onPress(recipe)} activeOpacity={0.8}>
       {recipe.image || recipe.strMealThumb ? (
         <Image
-          source={{ uri: recipe.image || recipe.strMealThumb }}
+          source={recipeImageSource(recipe)}
           style={styles.image}
           resizeMode="cover"
         />
