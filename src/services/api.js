@@ -1,3 +1,5 @@
+import ethiopianRecipes from '../data/ethiopianRecipes';
+
 const BASE_URL = 'https://www.themealdb.com/api/json/v1/1';
 
 function normalizeMeal(meal) {
@@ -50,6 +52,17 @@ export async function getMealById(id) {
   const data = await fetchJson(`/lookup.php?i=${id}`);
   const meal = data.meals && data.meals[0];
   return meal ? normalizeMeal(meal) : null;
+}
+
+export function getLocalRecipe(id) {
+  return ethiopianRecipes.find((r) => r.id === id) || null;
+}
+
+export async function getRecipeById(id) {
+  if (typeof id === 'string' && id.startsWith('eth-')) {
+    return getLocalRecipe(id);
+  }
+  return getMealById(id);
 }
 
 export async function getRandomMeal() {
