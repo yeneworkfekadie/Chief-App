@@ -1,0 +1,119 @@
+import React from 'react';
+import { View, Text, Image, TouchableOpacity, StyleSheet, Dimensions } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { COLORS, FONTS, SPACING, BORDER_RADIUS } from '../constants/theme';
+
+const { width } = Dimensions.get('window');
+const CARD_WIDTH = width - SPACING.lg * 2;
+
+const RecipeCard = ({ recipe, onPress, onSave, isSaved }) => {
+  return (
+    <TouchableOpacity style={styles.container} onPress={() => onPress(recipe)} activeOpacity={0.8}>
+      <Image 
+        source={{ uri: recipe.image || recipe.strMealThumb }} 
+        style={styles.image}
+        resizeMode="cover"
+      />
+      <View style={styles.overlay}>
+        <View style={styles.content}>
+          <Text style={styles.title} numberOfLines={2}>
+            {recipe.title || recipe.strMeal}
+          </Text>
+          <View style={styles.metaContainer}>
+            {recipe.readyInMinutes && (
+              <View style={styles.metaItem}>
+                <Ionicons name="time-outline" size={14} color={COLORS.white} />
+                <Text style={styles.metaText}>{recipe.readyInMinutes} min</Text>
+              </View>
+            )}
+            {recipe.servings && (
+              <View style={styles.metaItem}>
+                <Ionicons name="people-outline" size={14} color={COLORS.white} />
+                <Text style={styles.metaText}>{recipe.servings} servings</Text>
+              </View>
+            )}
+          </View>
+        </View>
+        <TouchableOpacity 
+          style={styles.saveButton} 
+          onPress={(e) => {
+            e.stopPropagation();
+            onSave(recipe);
+          }}
+        >
+          <Ionicons 
+            name={isSaved ? 'bookmark' : 'bookmark-outline'} 
+            size={24} 
+            color={isSaved ? COLORS.primary : COLORS.white} 
+          />
+        </TouchableOpacity>
+      </View>
+    </TouchableOpacity>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    width: CARD_WIDTH,
+    height: 200,
+    borderRadius: BORDER_RADIUS.lg,
+    overflow: 'hidden',
+    marginBottom: SPACING.md,
+    alignSelf: 'center',
+    backgroundColor: COLORS.border,
+    ...Platform.select({
+      ios: {
+        shadowColor: COLORS.black,
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.2,
+        shadowRadius: 8,
+      },
+      android: {
+        elevation: 6,
+      },
+    }),
+  },
+  image: {
+    width: '100%',
+    height: '100%',
+  },
+  overlay: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    backgroundColor: 'rgba(0, 0, 0, 0.6)',
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.md,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  content: {
+    flex: 1,
+  },
+  title: {
+    fontSize: FONTS.sizes.md,
+    fontWeight: '600',
+    color: COLORS.white,
+    marginBottom: SPACING.xs,
+  },
+  metaContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  metaItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginRight: SPACING.md,
+  },
+  metaText: {
+    fontSize: FONTS.sizes.xs,
+    color: COLORS.white,
+    marginLeft: SPACING.xs,
+  },
+  saveButton: {
+    padding: SPACING.sm,
+  },
+});
+
+export default RecipeCard;
