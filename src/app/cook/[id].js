@@ -8,6 +8,7 @@ import {
   TouchableOpacity,
   Image,
   Platform,
+  Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -26,6 +27,8 @@ export default function CookScreen() {
   const [stepIndex, setStepIndex] = useState(0);
   const [showIngredients, setShowIngredients] = useState(false);
   const [checkedIngredients, setCheckedIngredients] = useState(() => new Set());
+  const [timerEnd, setTimerEnd] = useState(null);
+  const [timerRemaining, setTimerRemaining] = useState(0);
 
   useKeepAwake('cooking-mode');
 
@@ -53,6 +56,34 @@ export default function CookScreen() {
   const currentStep = steps[stepIndex];
   const progress = steps.length > 0 ? (stepIndex + 1) / steps.length : 0;
   const isLastStep = stepIndex === steps.length - 1;
+
+  const stepDuration = useMemo(() => {
+    const match = currentStep?.match(/(\d+)\s*(minutes?|mins?|hours?|hrs?)/i);
+    if (!match) return null;
+    const value = parseInt(match[1], 10);
+    return /hour|hr/i.test(match[2]) ? value * 3600 : value * 60;
+  }, [currentStep]);
+
+  useEffect(() => {
+    if (!timerEnd) return;
+    const tick = () => {
+      const remaining = Math.max(0, Math.round((timerEnd - Date.now()) / 1000));
+      setTimerRemaining(remaining);
+      if (remaining <= 0) {
+        setTimerEnd(null);
+        Alert.alert('Timer done', 'Your step timer has finished.');
+      }
+    };
+    tick();
+    const interval = setInterval(tick, 1000);
+    return () => clearInterval(interval);
+  }, [timerEnd]);
+
+  const formatTime = (seconds) => {
+    const m = Math.floor(seconds / 60);
+    const s = seconds % 60;
+    return `${m}:${String(s).padStart(2, '0')}`;
+  };
 
   const toggleIngredient = (index) => {
     setCheckedIngredients((prev) => {
@@ -131,6 +162,27 @@ export default function CookScreen() {
               <Text style={styles.stepLabel}>Step {stepIndex + 1}</Text>
               <Text style={styles.stepText}>{currentStep}</Text>
             </View>
+
+            {!!stepDuration && (
+              <View style={styles.timerRow}>
+                {timerEnd ? (
+                  <View style={styles.timerActive}>
+                    <Ionicons name="timer" size={20} color={COLORS.secondary} />
+                    <Text style={styles.timerText}>{formatTime(timerRemaining)}</Text>
+                    <TouchableOpacity onPress={() => setTimerEnd(null)} hitSlop={8}>
+                      <Text style={styles.timerCancel}>Cancel</Text>
+                    </TouchableOpacity>
+                  </View>
+                ) : (
+                  <Button
+                    title={`Start ${Math.round(stepDuration / 60)} min timer`}
+                    variant="outline"
+                    icon="timer-outline"
+                    onPress={() => setTimerEnd(Date.now() + stepDuration * 1000)}
+                  />
+                )}
+              </View>
+            )}
 
             {!!recipe.image && stepIndex === 0 && (
               <Image source={{ uri: recipe.image }} style={styles.thumb} resizeMode="cover" />
@@ -261,6 +313,32 @@ const styles = StyleSheet.create({
     fontSize: 20,
     lineHeight: 30,
     color: COLORS.text,
+  },
+  timerRow: {
+    marginTop: SPACING.md,
+    alignItems: 'center',
+  },
+  timerActive: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACING.sm,
+    backgroundColor: COLORS.surface,
+    borderRadius: BORDER_RADIUS.round,
+    borderWidth: 1,
+    borderColor: COLORS.secondary,
+    paddingHorizontal: SPACING.lg,
+    paddingVertical: SPACING.sm,
+  },
+  timerText: {
+    fontSize: 22,
+    fontWeight: '800',
+    color: COLORS.secondary,
+    fontVariant: ['tabular-nums'],
+  },
+  timerCancel: {
+    color: COLORS.textLight,
+    fontWeight: '600',
+    marginLeft: SPACING.sm,
   },
   thumb: {
     width: '100%',
