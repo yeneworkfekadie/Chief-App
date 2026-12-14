@@ -1,0 +1,385 @@
+import React, { useMemo, useState } from 'react';
+import {
+  View,
+  Text,
+  ScrollView,
+  StyleSheet,
+  Image,
+  TouchableOpacity,
+  Modal,
+  FlatList,
+  ActivityIndicator,
+  Platform,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { router } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
+import Header from '../../components/Header';
+import { useMealPlan, getWeekDays, dateKeyFor } from '../../context/PlanContext';
+import { useSavedRecipes } from '../../context/SavedContext';
+import { getMealById } from '../../services/api';
+import { COLORS, SPACING, BORDER_RADIUS } from '../../constants/theme';
+
+export default function PlannerScreen() {
+  const { plan, loaded, addMeal, removeMeal } = useMealPlan();
+  const { recipes: savedRecipes } = useSavedRecipes();
+  const days = useMemo(() => getWeekDays(), []);
+  const [selectedDay, setSelectedDay] = useState(dateKeyFor(new Date()));
+  const [pickerVisible, setPickerVisible] = useState(false);
+
+  const dayMeals = plan[selectedDay] || [];
+  const plannedCount = Object.values(plan).reduce((sum, meals) => sum + meals.length, 0);
+
+  const handlePickRecipe = async (recipe) => {
+    // Fetch the full recipe so ingredients are available for the shopping list
+    const full = await getMealById(recipe.id).catch(() => null);
+    await addMeal(selectedDay, full || recipe);
+    setPickerVisible(false);
+  };
+
+  return (
+    <SafeAreaView style={styles.container} edges={['top']}>
+      <Header title="Meal Planner" />
+
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.weekStrip}>
+        {days.map((day) => {
+          const count = (plan[day.key] || []).length;
+          const active = day.key === selectedDay;
+          return (
+            <TouchableOpacity
+              key={day.key}
+              style={[styles.dayChip, active && styles.dayChipActive]}
+              onPress={() => setSelectedDay(day.key)}
+            >
+              <Text style={[styles.dayWeekday, active && styles.dayTextActive]}>
+                {day.weekday}
+              </Text>
+              <Text style={[styles.dayNumber, active && styles.dayTextActive]}>
+                {day.day}
+              </Text>
+              {count > 0 && (
+                <View style={[styles.dayBadge, active && styles.dayBadgeActive]}>
+                  <Text style={styles.dayBadgeText}>{count}</Text>
+                </View>
+              )}
+            </TouchableOpacity>
+          );
+        })}
+      </ScrollView>
+
+      <View style={styles.dayHeader}>
+        <Text style={styles.dayTitle}>
+          {days.find((d) => d.key === selectedDay)?.weekday},{' '}
+          {days.find((d) => d.key === selectedDay)?.date.toLocaleDateString('en-US', {
+            month: 'short',
+            day: 'numeric',
+          })}
+        </Text>
+        <Text style={styles.dayCount}>{dayMeals.length} meal{dayMeals.length === 1 ? '' : 's'}</Text>
+      </View>
+
+      {!loaded ? (
+        <View style={styles.center}>
+          <ActivityIndicator size="large" color={COLORS.primary} />
+        </View>
+      ) : dayMeals.length === 0 ? (
+        <View style={styles.center}>
+          <Ionicons name="calendar-outline" size={56} color={COLORS.textLight} />
+          <Text style={styles.emptyTitle}>Nothing planned</Text>
+          <Text style={styles.emptySubtext}>Add a meal to this day</Text>
+        </View>
+      ) : (
+        <FlatList
+          data={dayMeals}
+          keyExtractor={(item) => item.id}
+          renderItem={({ item }) => (
+            <TouchableOpacity
+              style={styles.mealRow}
+              onPress={() => router.push(`/recipe/${item.id}`)}
+              activeOpacity={0.8}
+            >
+              <Image source={{ uri: item.image }} style={styles.mealThumb} resizeMode="cover" />
+              <View style={styles.mealInfo}>
+                <Text style={styles.mealTitle} numberOfLines={2}>
+                  {item.title}
+                </Text>
+                {item.area && <Text style={styles.mealMeta}>{item.area}</Text>}
+              </View>
+              <TouchableOpacity
+                style={styles.removeButton}
+                onPress={() => removeMeal(selectedDay, item.id)}
+                hitSlop={8}
+              >
+                <Ionicons name="close-circle" size={24} color={COLORS.textLight} />
+              </TouchableOpacity>
+            </TouchableOpacity>
+          )}
+          contentContainerStyle={styles.listContent}
+          showsVerticalScrollIndicator={false}
+        />
+      )}
+
+      <TouchableOpacity style={styles.addButton} onPress={() => setPickerVisible(true)}>
+        <Ionicons name="add" size={24} color={COLORS.white} />
+        <Text style={styles.addButtonText}>Add Meal</Text>
+      </TouchableOpacity>
+
+      {plannedCount > 0 && (
+        <Text style={styles.weekSummary}>
+          {plannedCount} meal{plannedCount === 1 ? '' : 's'} planned this week
+        </Text>
+      )}
+
+      <Modal
+        visible={pickerVisible}
+        animationType="slide"
+        transparent
+        onRequestClose={() => setPickerVisible(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>Add to {selectedDay}</Text>
+              <TouchableOpacity onPress={() => setPickerVisible(false)}>
+                <Ionicons name="close" size={26} color={COLORS.text} />
+              </TouchableOpacity>
+            </View>
+            {savedRecipes.length === 0 ? (
+              <View style={styles.modalEmpty}>
+                <Ionicons name="bookmark-outline" size={40} color={COLORS.textLight} />
+                <Text style={styles.emptySubtext}>
+                  No saved recipes yet. Save recipes from Discover first.
+                </Text>
+              </View>
+            ) : (
+              <FlatList
+                data={savedRecipes}
+                keyExtractor={(item) => item.id}
+                renderItem={({ item }) => (
+                  <TouchableOpacity
+                    style={styles.pickerRow}
+                    onPress={() => handlePickRecipe(item)}
+                  >
+                    <Image source={{ uri: item.image }} style={styles.mealThumb} resizeMode="cover" />
+                    <Text style={styles.pickerTitle} numberOfLines={2}>
+                      {item.title}
+                    </Text>
+                    <Ionicons name="add-circle-outline" size={24} color={COLORS.primary} />
+                  </TouchableOpacity>
+                )}
+                showsVerticalScrollIndicator={false}
+              />
+            )}
+          </View>
+        </View>
+      </Modal>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: COLORS.background,
+  },
+  center: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: SPACING.sm,
+    paddingHorizontal: SPACING.lg,
+  },
+  emptyTitle: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: COLORS.text,
+    marginTop: SPACING.sm,
+  },
+  emptySubtext: {
+    color: COLORS.textLight,
+    textAlign: 'center',
+  },
+  weekStrip: {
+    flexGrow: 0,
+    paddingHorizontal: SPACING.lg,
+    marginTop: SPACING.sm,
+  },
+  dayChip: {
+    alignItems: 'center',
+    paddingVertical: SPACING.sm,
+    paddingHorizontal: SPACING.md,
+    marginRight: SPACING.sm,
+    borderRadius: BORDER_RADIUS.lg,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    backgroundColor: COLORS.surface,
+    minWidth: 56,
+  },
+  dayChipActive: {
+    backgroundColor: COLORS.primary,
+    borderColor: COLORS.primary,
+  },
+  dayWeekday: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: COLORS.textSecondary,
+    textTransform: 'uppercase',
+  },
+  dayNumber: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: COLORS.text,
+    marginTop: 2,
+  },
+  dayTextActive: {
+    color: COLORS.white,
+  },
+  dayBadge: {
+    position: 'absolute',
+    top: -6,
+    right: -6,
+    minWidth: 20,
+    height: 20,
+    borderRadius: 10,
+    backgroundColor: COLORS.secondary,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 5,
+  },
+  dayBadgeActive: {
+    backgroundColor: COLORS.white,
+  },
+  dayBadgeText: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: COLORS.white,
+  },
+  dayHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: SPACING.lg,
+    marginTop: SPACING.md,
+  },
+  dayTitle: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: COLORS.text,
+  },
+  dayCount: {
+    fontSize: 13,
+    color: COLORS.textSecondary,
+  },
+  listContent: {
+    paddingHorizontal: SPACING.lg,
+    paddingTop: SPACING.sm,
+    paddingBottom: 120,
+  },
+  mealRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: COLORS.surface,
+    borderRadius: BORDER_RADIUS.lg,
+    padding: SPACING.sm,
+    marginBottom: SPACING.sm,
+  },
+  mealThumb: {
+    width: 56,
+    height: 56,
+    borderRadius: BORDER_RADIUS.md,
+    backgroundColor: COLORS.border,
+  },
+  mealInfo: {
+    flex: 1,
+    marginLeft: SPACING.sm,
+  },
+  mealTitle: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: COLORS.text,
+  },
+  mealMeta: {
+    fontSize: 12,
+    color: COLORS.textLight,
+    marginTop: 2,
+  },
+  removeButton: {
+    padding: SPACING.xs,
+  },
+  addButton: {
+    position: 'absolute',
+    bottom: SPACING.lg,
+    alignSelf: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACING.xs,
+    backgroundColor: COLORS.primary,
+    borderRadius: BORDER_RADIUS.round,
+    paddingVertical: SPACING.sm + 2,
+    paddingHorizontal: SPACING.xl,
+    ...Platform.select({
+      ios: {
+        shadowColor: COLORS.black,
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.2,
+        shadowRadius: 6,
+      },
+      android: { elevation: 4 },
+    }),
+  },
+  addButtonText: {
+    color: COLORS.white,
+    fontWeight: '700',
+    fontSize: 15,
+  },
+  weekSummary: {
+    position: 'absolute',
+    bottom: SPACING.sm,
+    alignSelf: 'center',
+    fontSize: 12,
+    color: COLORS.textLight,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.4)',
+    justifyContent: 'flex-end',
+  },
+  modalContent: {
+    backgroundColor: COLORS.background,
+    borderTopLeftRadius: BORDER_RADIUS.xl,
+    borderTopRightRadius: BORDER_RADIUS.xl,
+    maxHeight: '70%',
+    paddingBottom: SPACING.xl,
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    padding: SPACING.lg,
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.border,
+  },
+  modalTitle: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: COLORS.text,
+  },
+  modalEmpty: {
+    alignItems: 'center',
+    padding: SPACING.xl,
+    gap: SPACING.sm,
+  },
+  pickerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: SPACING.lg,
+    paddingVertical: SPACING.sm,
+  },
+  pickerTitle: {
+    flex: 1,
+    fontSize: 15,
+    fontWeight: '600',
+    color: COLORS.text,
+    marginLeft: SPACING.sm,
+  },
+});
