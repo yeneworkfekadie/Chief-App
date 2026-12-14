@@ -1,4 +1,5 @@
 import ethiopianRecipes from '../data/ethiopianRecipes';
+import { getSavedRecipes, getCachedRecipe, cacheRecipe } from './storage';
 
 const BASE_URL = 'https://www.themealdb.com/api/json/v1/1';
 
@@ -62,7 +63,19 @@ export async function getRecipeById(id) {
   if (typeof id === 'string' && id.startsWith('eth-')) {
     return getLocalRecipe(id);
   }
-  return getMealById(id);
+  if (typeof id === 'string' && id.startsWith('custom-')) {
+    const saved = await getSavedRecipes();
+    return saved.find((r) => r.id === id) || null;
+  }
+  try {
+    const meal = await getMealById(id);
+    if (meal) cacheRecipe(meal);
+    return meal;
+  } catch (error) {
+    const cached = await getCachedRecipe(id);
+    if (cached) return cached;
+    throw error;
+  }
 }
 
 export async function getRandomMeal() {
