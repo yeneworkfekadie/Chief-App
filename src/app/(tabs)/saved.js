@@ -20,7 +20,18 @@ export default function SavedScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      <Header title="Saved Recipes" />
+      <Header
+        title="Saved Recipes"
+        rightComponent={
+          <TouchableOpacity
+            onPress={() => router.push('/recipe/new')}
+            style={styles.addButton}
+            hitSlop={8}
+          >
+            <Ionicons name="add-circle" size={26} color={COLORS.primary} />
+          </TouchableOpacity>
+        }
+      />
 
       {!loaded ? (
         <View style={styles.center}>
@@ -61,6 +72,9 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: COLORS.background,
+  },
+  addButton: {
+    padding: SPACING.xs,
   },
   center: {
     flex: 1,
