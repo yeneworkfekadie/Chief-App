@@ -93,32 +93,59 @@ export default function RecipeDetailScreen() {
                 <Text style={styles.metaChipText}>{recipe.area}</Text>
               </View>
             )}
+            {recipe.servings && (
+              <View style={styles.metaChip}>
+                <Ionicons name="people-outline" size={14} color={COLORS.primary} />
+                <Text style={styles.metaChipText}>{recipe.servings} servings</Text>
+              </View>
+            )}
+            {recipe.readyInMinutes && recipe.readyInMinutes < 2880 && (
+              <View style={styles.metaChip}>
+                <Ionicons name="time-outline" size={14} color={COLORS.primary} />
+                <Text style={styles.metaChipText}>
+                  {recipe.readyInMinutes >= 60
+                    ? `${Math.round(recipe.readyInMinutes / 60)}h`
+                    : `${recipe.readyInMinutes} min`}
+                </Text>
+              </View>
+            )}
           </View>
 
-          <Button
-            title={saved ? 'Saved to Cookbook' : 'Save Recipe'}
-            icon={saved ? 'bookmark' : 'bookmark-outline'}
-            variant={saved ? 'outline' : 'primary'}
-            onPress={() => toggleRecipe(recipe)}
-          />
+          {recipe.tags && (
+            <View style={styles.tagsRow}>
+              {recipe.tags.split(',').map((tag) => (
+                <View key={tag} style={styles.tagChip}>
+                  <Text style={styles.tagText}>{tag.trim()}</Text>
+                </View>
+              ))}
+            </View>
+          )}
 
-          <Button
-            title="Start Cooking"
-            icon="flame"
-            variant="secondary"
-            onPress={() => router.push(`/cook/${recipe.id}`)}
-          />
-
-          <View style={styles.planButtonWrap}>
+          <View style={styles.actionsWrap}>
             <Button
-              title={planned ? 'Planned for Today' : 'Plan for Today'}
-              icon={planned ? 'checkmark-circle' : 'calendar-outline'}
-              variant="outline"
-              onPress={async () => {
-                await addMeal(dateKeyFor(new Date()), recipe);
-                setPlanned(true);
-              }}
+              title="Start Cooking"
+              icon="flame"
+              onPress={() => router.push(`/cook/${recipe.id}`)}
             />
+            <View style={styles.actionRow}>
+              <Button
+                title={saved ? 'Saved' : 'Save'}
+                icon={saved ? 'bookmark' : 'bookmark-outline'}
+                variant="outline"
+                onPress={() => toggleRecipe(recipe)}
+                style={styles.actionButton}
+              />
+              <Button
+                title={planned ? 'Planned' : 'Plan'}
+                icon={planned ? 'checkmark-circle' : 'calendar-outline'}
+                variant="outline"
+                onPress={async () => {
+                  await addMeal(dateKeyFor(new Date()), recipe);
+                  setPlanned(true);
+                }}
+                style={styles.actionButton}
+              />
+            </View>
           </View>
 
           <Text style={styles.sectionTitle}>Ingredients</Text>
@@ -140,12 +167,14 @@ export default function RecipeDetailScreen() {
           </View>
 
           {recipe.youtube && (
-            <Button
-              title="Watch on YouTube"
-              variant="secondary"
-              icon="logo-youtube"
-              onPress={() => Linking.openURL(recipe.youtube)}
-            />
+            <View style={styles.actionsWrap}>
+              <Button
+                title="Watch on YouTube"
+                variant="outline"
+                icon="logo-youtube"
+                onPress={() => Linking.openURL(recipe.youtube)}
+              />
+            </View>
           )}
         </ScrollView>
       )}
@@ -190,8 +219,36 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: COLORS.primary,
   },
-  planButtonWrap: {
+  actionsWrap: {
+    paddingHorizontal: SPACING.lg,
+    marginTop: SPACING.md,
+  },
+  actionRow: {
+    flexDirection: 'row',
+    gap: SPACING.sm,
     marginTop: SPACING.sm,
+  },
+  actionButton: {
+    flex: 1,
+  },
+  tagsRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: SPACING.xs,
+    paddingHorizontal: SPACING.lg,
+    marginTop: SPACING.sm,
+  },
+  tagChip: {
+    backgroundColor: COLORS.gold + '26',
+    borderRadius: BORDER_RADIUS.round,
+    paddingHorizontal: SPACING.sm + 2,
+    paddingVertical: 4,
+  },
+  tagText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: COLORS.earth,
+    textTransform: 'capitalize',
   },
   metaRow: {
     flexDirection: 'row',
