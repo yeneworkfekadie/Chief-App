@@ -23,11 +23,13 @@ import { useMealPlan, dateKeyFor } from '../../context/PlanContext';
 import { getRecipeById } from '../../services/api';
 import { getRecipeMeta, setRecipeMeta } from '../../services/storage';
 import { recipeImageSource } from '../../utils/images';
+import { convertMeasure } from '../../utils/units';
+import UnitsToggle from '../../components/UnitsToggle';
 import { SPACING, BORDER_RADIUS } from '../../constants/theme';
 import { useTheme } from '../../context/ThemeContext';
 
 export default function RecipeDetailScreen() {
-  const { colors } = useTheme();
+  const { colors, units } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const { id } = useLocalSearchParams();
   const [recipe, setRecipe] = useState(null);
@@ -120,9 +122,20 @@ export default function RecipeDetailScreen() {
         onBackPress={() => router.back()}
         rightComponent={
           recipe ? (
-            <TouchableOpacity onPress={handleShare} style={styles.shareButton} hitSlop={8}>
-              <Ionicons name="share-social-outline" size={22} color={colors.text} />
-            </TouchableOpacity>
+            <>
+              {Platform.OS === 'web' && (
+                <TouchableOpacity
+                  onPress={() => router.push(`/recipe/print?id=${recipe.id}`)}
+                  style={styles.shareButton}
+                  hitSlop={8}
+                >
+                  <Ionicons name="print-outline" size={22} color={colors.text} />
+                </TouchableOpacity>
+              )}
+              <TouchableOpacity onPress={handleShare} style={styles.shareButton} hitSlop={8}>
+                <Ionicons name="share-social-outline" size={22} color={colors.text} />
+              </TouchableOpacity>
+            </>
           ) : null
         }
       />
@@ -264,20 +277,23 @@ export default function RecipeDetailScreen() {
             )}
           </View>
 
-          <Text style={styles.sectionTitle}>Ingredients</Text>
+          <View style={styles.sectionHeaderRow}>
+            <Text style={styles.sectionTitle}>Ingredients</Text>
+            <UnitsToggle />
+          </View>
           <View style={styles.card}>
             {recipe.ingredients.map((ing, index) => (
               <View key={`${ing.name}-${index}`} style={styles.ingredientRow}>
                 <View style={styles.bullet} />
                 <Text style={styles.ingredientText}>
-                  {ing.measure ? `${ing.measure} ` : ''}
+                  {ing.measure ? `${convertMeasure(ing.measure, units)} ` : ''}
                   {ing.name}
                 </Text>
               </View>
             ))}
           </View>
 
-          <Text style={styles.sectionTitle}>Instructions</Text>
+          <Text style={[styles.sectionTitle, styles.sectionStandalone]}>Instructions</Text>
           <View style={styles.card}>
             <Text style={styles.instructions}>{recipe.instructions}</Text>
           </View>
@@ -431,10 +447,19 @@ const createStyles = (colors) => StyleSheet.create({
     fontWeight: '600',
     color: colors.textSecondary,
   },
+  sectionHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: SPACING.lg,
+    marginHorizontal: SPACING.lg,
+  },
   sectionTitle: {
     fontSize: 18,
     fontWeight: '700',
     color: colors.text,
+  },
+  sectionStandalone: {
     marginTop: SPACING.lg,
     marginHorizontal: SPACING.lg,
   },
