@@ -1,26 +1,40 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, StatusBar, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { COLORS, FONTS, SPACING, BORDER_RADIUS } from '../constants/theme';
+import { FONTS, SPACING } from '../constants/theme';
+import { useTheme } from '../context/ThemeContext';
 
 const Header = ({ title, showBack, onBackPress, rightComponent }) => {
+  const { colors, isDark, toggle } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
+
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor={COLORS.white} />
+      <StatusBar
+        barStyle={isDark ? 'light-content' : 'dark-content'}
+        backgroundColor={colors.surface}
+      />
       <View style={styles.content}>
         <View style={styles.leftContainer}>
           {showBack && (
             <TouchableOpacity onPress={onBackPress} style={styles.backButton}>
-              <Ionicons name="chevron-back" size={24} color={COLORS.text} />
+              <Ionicons name="chevron-back" size={24} color={colors.text} />
             </TouchableOpacity>
           )}
         </View>
-        
+
         <View style={styles.titleContainer}>
           <Text style={styles.title}>{title || 'My Recipes'}</Text>
         </View>
-        
+
         <View style={styles.rightContainer}>
+          <TouchableOpacity onPress={toggle} style={styles.themeButton} hitSlop={8}>
+            <Ionicons
+              name={isDark ? 'sunny-outline' : 'moon-outline'}
+              size={20}
+              color={colors.textSecondary}
+            />
+          </TouchableOpacity>
           {rightComponent}
         </View>
       </View>
@@ -28,15 +42,15 @@ const Header = ({ title, showBack, onBackPress, rightComponent }) => {
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   container: {
-    backgroundColor: COLORS.white,
+    backgroundColor: colors.surface,
     paddingTop: Platform.OS === 'android' ? StatusBar.currentHeight : 0,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.border,
+    borderBottomColor: colors.border,
     ...Platform.select({
       ios: {
-        shadowColor: COLORS.black,
+        shadowColor: colors.black,
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.1,
         shadowRadius: 4,
@@ -59,7 +73,13 @@ const styles = StyleSheet.create({
   },
   rightContainer: {
     flex: 1,
-    alignItems: 'flex-end',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    gap: SPACING.sm,
+  },
+  themeButton: {
+    padding: SPACING.xs,
   },
   backButton: {
     padding: SPACING.sm,
@@ -74,7 +94,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: FONTS.sizes.lg,
     fontWeight: '600',
-    color: COLORS.text,
+    color: colors.text,
   },
 });
 
