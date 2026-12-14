@@ -17,7 +17,7 @@ import { Ionicons } from '@expo/vector-icons';
 import Header from '../../components/Header';
 import { useMealPlan, getWeekDays, dateKeyFor } from '../../context/PlanContext';
 import { useSavedRecipes } from '../../context/SavedContext';
-import { getMealById } from '../../services/api';
+import { getRecipeById } from '../../services/api';
 import { COLORS, SPACING, BORDER_RADIUS } from '../../constants/theme';
 
 export default function PlannerScreen() {
@@ -32,7 +32,7 @@ export default function PlannerScreen() {
 
   const handlePickRecipe = async (recipe) => {
     // Fetch the full recipe so ingredients are available for the shopping list
-    const full = await getMealById(recipe.id).catch(() => null);
+    const full = await getRecipeById(recipe.id).catch(() => null);
     await addMeal(selectedDay, full || recipe);
     setPickerVisible(false);
   };
