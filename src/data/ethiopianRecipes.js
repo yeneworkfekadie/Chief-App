@@ -5,7 +5,7 @@ const ethiopianRecipes = [
   {
     id: 'eth-1',
     title: 'Doro Wat',
-    image: "https://live.staticflickr.com/66/230251590_c9b89fa445.jpg",
+    image: require('../../assets/recipes/eth-1.jpg'),
     category: 'Ethiopian',
     area: 'Ethiopia',
     tags: 'chicken,spicy,traditional,gluten-free',
@@ -33,7 +33,7 @@ const ethiopianRecipes = [
   {
     id: 'eth-2',
     title: 'Tibs',
-    image: "https://live.staticflickr.com/5171/5463800805_49be6fd519_b.jpg",
+    image: require('../../assets/recipes/eth-2.jpg'),
     category: 'Ethiopian',
     area: 'Ethiopia',
     tags: 'beef,spicy,quick',
@@ -60,7 +60,7 @@ const ethiopianRecipes = [
   {
     id: 'eth-3',
     title: 'Kitfo',
-    image: "https://live.staticflickr.com/3331/3232619131_0407de446e_b.jpg",
+    image: require('../../assets/recipes/eth-3.jpg'),
     category: 'Ethiopian',
     area: 'Ethiopia',
     tags: 'beef,raw,spicy,traditional',
@@ -85,7 +85,7 @@ const ethiopianRecipes = [
   {
     id: 'eth-4',
     title: 'Alicha',
-    image: "https://live.staticflickr.com/3184/2769225277_05a1658112_b.jpg",
+    image: require('../../assets/recipes/eth-4.jpg'),
     category: 'Ethiopian',
     area: 'Ethiopia',
     tags: 'chicken,mild,comfort',
@@ -114,7 +114,7 @@ const ethiopianRecipes = [
   {
     id: 'eth-5',
     title: 'Dora Wat (Mushroom Stew)',
-    image: "https://live.staticflickr.com/7008/6699100637_de60fa8259.jpg",
+    image: require('../../assets/recipes/eth-5.jpg'),
     category: 'Ethiopian',
     area: 'Ethiopia',
     tags: 'vegetarian,spicy,stew',
@@ -141,7 +141,7 @@ const ethiopianRecipes = [
   {
     id: 'eth-6',
     title: 'Gomen (Collard Greens)',
-    image: "https://live.staticflickr.com/7354/10832264326_c238bc9fa2.jpg",
+    image: require('../../assets/recipes/eth-6.jpg'),
     category: 'Ethiopian',
     area: 'Ethiopia',
     tags: 'vegetarian,greens,side',
@@ -167,7 +167,7 @@ const ethiopianRecipes = [
   {
     id: 'eth-7',
     title: 'Misir Wat (Red Lentil Stew)',
-    image: "https://upload.wikimedia.org/wikipedia/commons/a/a8/Misir_Wat_in_Pot.jpg",
+    image: require('../../assets/recipes/eth-7.jpg'),
     category: 'Ethiopian',
     area: 'Ethiopia',
     tags: 'vegan,spicy,lentils',
@@ -195,7 +195,7 @@ const ethiopianRecipes = [
   {
     id: 'eth-8',
     title: 'Shiro Wat',
-    image: "https://live.staticflickr.com/3763/11354785095_eacc4c21ba_b.jpg",
+    image: require('../../assets/recipes/eth-8.jpg'),
     category: 'Ethiopian',
     area: 'Ethiopia',
     tags: 'vegan,spicy,chickpea',
@@ -222,7 +222,7 @@ const ethiopianRecipes = [
   {
     id: 'eth-9',
     title: 'Fosolia (Green Beans & Carrots)',
-    image: "https://live.staticflickr.com/5308/5743658598_f6e3588598_b.jpg",
+    image: require('../../assets/recipes/eth-9.jpg'),
     category: 'Ethiopian',
     area: 'Ethiopia',
     tags: 'vegan,vegetables,side',
@@ -249,7 +249,7 @@ const ethiopianRecipes = [
   {
     id: 'eth-10',
     title: 'Kinche (Cracked Wheat Pilaf)',
-    image: "https://live.staticflickr.com/7187/6965309849_e10796fbd2_b.jpg",
+    image: require('../../assets/recipes/eth-10.jpg'),
     category: 'Ethiopian',
     area: 'Ethiopia',
     tags: 'vegan,grain,side',
@@ -275,7 +275,7 @@ const ethiopianRecipes = [
   {
     id: 'eth-11',
     title: 'Ful Medames',
-    image: "https://upload.wikimedia.org/wikipedia/commons/b/bf/Ful_medames_%28arabic_meal%29.jpg",
+    image: require('../../assets/recipes/eth-11.jpg'),
     category: 'Ethiopian',
     area: 'Ethiopia',
     tags: 'vegan,beans,breakfast',
@@ -301,7 +301,7 @@ const ethiopianRecipes = [
   {
     id: 'eth-12',
     title: 'Azifa (Spiced Lentil Salad)',
-    image: "https://upload.wikimedia.org/wikipedia/commons/6/64/Azifa_GFA9.jpg",
+    image: require('../../assets/recipes/eth-12.jpg'),
     category: 'Ethiopian',
     area: 'Ethiopia',
     tags: 'vegan,spicy,salad,fast',
@@ -327,7 +327,7 @@ const ethiopianRecipes = [
   {
     id: 'eth-13',
     title: 'Niter Kibbeh (Spiced Butter)',
-    image: "https://live.staticflickr.com/65535/51995300201_8ea1b8129f_b.jpg",
+    image: require('../../assets/recipes/eth-13.jpg'),
     category: 'Ethiopian',
     area: 'Ethiopia',
     tags: 'condiment,spiced-butter',
@@ -353,7 +353,7 @@ const ethiopianRecipes = [
   {
     id: 'eth-14',
     title: 'Injera (Teff Flatbread)',
-    image: "https://live.staticflickr.com/2933/14446941543_a29361d63e_b.jpg",
+    image: require('../../assets/recipes/eth-14.jpg'),
     category: 'Ethiopian',
     area: 'Ethiopia',
     tags: 'vegan,bread,fermented',
