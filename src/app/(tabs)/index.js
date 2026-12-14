@@ -9,6 +9,7 @@ import {
   Keyboard,
   Platform,
   ScrollView,
+  Image,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
@@ -237,9 +238,13 @@ export default function HomeScreen() {
 function EthiopianCard({ recipe, color, onPress }) {
   return (
     <TouchableOpacity style={styles.ethCard} onPress={() => onPress(recipe)} activeOpacity={0.85}>
-      <View style={[styles.ethCardBanner, { backgroundColor: color }]}>
-        <Ionicons name="restaurant" size={30} color={COLORS.white} />
-      </View>
+      {recipe.image ? (
+        <Image source={{ uri: recipe.image }} style={styles.ethCardBanner} resizeMode="cover" />
+      ) : (
+        <View style={[styles.ethCardBanner, { backgroundColor: color }]}>
+          <Ionicons name="restaurant" size={30} color={COLORS.white} />
+        </View>
+      )}
       <View style={styles.ethCardBody}>
         <Text style={styles.ethCardTitle} numberOfLines={2}>
           {recipe.title}
@@ -499,6 +504,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   ethCardBanner: {
+    width: '100%',
     height: 84,
     alignItems: 'center',
     justifyContent: 'center',
