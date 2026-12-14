@@ -84,3 +84,39 @@ export async function cacheRecipe(recipe) {
     // cache is best-effort
   }
 }
+
+// ---- Pantry staples ----
+
+const PANTRY_KEY = 'chefapp.pantry';
+
+export async function getPantryItems() {
+  try {
+    const raw = await AsyncStorage.getItem(PANTRY_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function setPantryItems(items) {
+  await AsyncStorage.setItem(PANTRY_KEY, JSON.stringify(items));
+  return items;
+}
+
+// ---- Household size ----
+
+const HOUSEHOLD_KEY = 'chefapp.householdSize';
+
+export async function getHouseholdSize() {
+  try {
+    const raw = await AsyncStorage.getItem(HOUSEHOLD_KEY);
+    return raw ? parseInt(raw, 10) : 4;
+  } catch {
+    return 4;
+  }
+}
+
+export async function setHouseholdSize(size) {
+  await AsyncStorage.setItem(HOUSEHOLD_KEY, String(size));
+  return size;
+}
