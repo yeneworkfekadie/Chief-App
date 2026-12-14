@@ -12,6 +12,7 @@ export default function RootLayout() {
           <Stack screenOptions={{ headerShown: false }}>
             <Stack.Screen name="(tabs)" />
             <Stack.Screen name="recipe/[id]" />
+            <Stack.Screen name="cook/[id]" />
           </Stack>
         </PlanProvider>
       </SavedRecipesProvider>
