@@ -3,6 +3,15 @@ export function scaleMeasure(measure, factor) {
   if (!measure || factor === 1) return measure || '';
   const text = measure.trim();
 
+  // Mixed number like "1 1/2 cups"
+  const mixed = text.match(/^(\d+)\s+(\d+)\s*\/\s*(\d+)\s*(.*)$/);
+  if (mixed) {
+    const value =
+      (parseInt(mixed[1], 10) + parseInt(mixed[2], 10) / parseInt(mixed[3], 10)) *
+      factor;
+    return `${formatNumber(value)} ${mixed[4]}`.trim();
+  }
+
   // Fraction like "1/2 cup"
   const frac = text.match(/^(\d+)\s*\/\s*(\d+)\s*(.*)$/);
   if (frac) {
