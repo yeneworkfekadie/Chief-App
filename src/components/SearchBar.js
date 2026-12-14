@@ -1,9 +1,12 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { View, TextInput, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { COLORS, FONTS, SPACING, BORDER_RADIUS } from '../constants/theme';
+import { FONTS, SPACING, BORDER_RADIUS } from '../constants/theme';
+import { useTheme } from '../context/ThemeContext';
 
 const SearchBar = ({ placeholder = 'Search recipes...', onSearch, value, onChangeText }) => {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const [isFocused, setIsFocused] = useState(false);
 
   const handleClear = () => {
@@ -13,11 +16,11 @@ const SearchBar = ({ placeholder = 'Search recipes...', onSearch, value, onChang
 
   return (
     <View style={[styles.container, isFocused && styles.containerFocused]}>
-      <Ionicons name="search" size={20} color={COLORS.textLight} style={styles.searchIcon} />
+      <Ionicons name="search" size={20} color={colors.textLight} style={styles.searchIcon} />
       <TextInput
         style={styles.input}
         placeholder={placeholder}
-        placeholderTextColor={COLORS.textLight}
+        placeholderTextColor={colors.textLight}
         value={value}
         onChangeText={onChangeText}
         onFocus={() => setIsFocused(true)}
@@ -27,26 +30,26 @@ const SearchBar = ({ placeholder = 'Search recipes...', onSearch, value, onChang
       />
       {value && value.length > 0 ? (
         <TouchableOpacity onPress={handleClear} style={styles.clearButton}>
-          <Ionicons name="close-circle" size={20} color={COLORS.textLight} />
+          <Ionicons name="close-circle" size={20} color={colors.textLight} />
         </TouchableOpacity>
       ) : null}
     </View>
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: COLORS.surface,
+    backgroundColor: colors.surface,
     borderRadius: BORDER_RADIUS.lg,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     paddingHorizontal: SPACING.md,
     height: 48,
   },
   containerFocused: {
-    borderColor: COLORS.primary,
+    borderColor: colors.primary,
     borderWidth: 2,
   },
   searchIcon: {
@@ -55,7 +58,7 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     fontSize: FONTS.sizes.md,
-    color: COLORS.text,
+    color: colors.text,
     height: '100%',
   },
   clearButton: {
