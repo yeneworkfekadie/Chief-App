@@ -17,6 +17,7 @@ import { useKeepAwake } from 'expo-keep-awake';
 import Button from '../../components/Button';
 import { getRecipeById } from '../../services/api';
 import { parseSteps } from '../../utils/recipeSteps';
+import { recipeImageSource } from '../../utils/images';
 import { SPACING, BORDER_RADIUS } from '../../constants/theme';
 import { useTheme } from '../../context/ThemeContext';
 
@@ -188,7 +189,7 @@ export default function CookScreen() {
             )}
 
             {!!recipe.image && stepIndex === 0 && (
-              <Image source={{ uri: recipe.image }} style={styles.thumb} resizeMode="cover" />
+              <Image source={recipeImageSource(recipe)} style={styles.thumb} resizeMode="cover" />
             )}
           </ScrollView>
 
