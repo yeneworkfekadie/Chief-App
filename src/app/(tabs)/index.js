@@ -8,6 +8,7 @@ import {
   TouchableOpacity,
   Keyboard,
   Platform,
+  ScrollView,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
@@ -24,7 +25,8 @@ import {
   searchMealsByIngredient,
   getRandomMeal,
 } from '../../services/api';
-import { COLORS, SPACING } from '../../constants/theme';
+import ethiopianRecipes from '../../data/ethiopianRecipes';
+import { COLORS, SPACING, BORDER_RADIUS } from '../../constants/theme';
 
 const SEARCH_MODES = [
   { key: 'name', label: 'By Name', icon: 'search' },
@@ -186,7 +188,7 @@ export default function HomeScreen() {
           <Text style={styles.emptyTitle}>No recipes found</Text>
           <Text style={styles.emptySubtext}>Try a different search</Text>
         </View>
-      ) : (
+      ) : hasSearched ? (
         <FlatList
           data={results}
           keyExtractor={(item) => item.id}
@@ -207,8 +209,62 @@ export default function HomeScreen() {
             </Text>
           }
         />
+      ) : (
+        <EthiopianRail onPressRecipe={(recipe) => router.push(`/recipe/${recipe.id}`)} />
       )}
     </SafeAreaView>
+  );
+}
+
+function EthiopianCard({ recipe, onPress }) {
+  return (
+    <TouchableOpacity style={styles.ethCard} onPress={() => onPress(recipe)} activeOpacity={0.85}>
+      <View style={styles.ethCardIcon}>
+        <Ionicons name="restaurant" size={30} color={COLORS.primary} />
+      </View>
+      <Text style={styles.ethCardTitle} numberOfLines={2}>
+        {recipe.title}
+      </Text>
+      <View style={styles.ethCardMeta}>
+        {recipe.readyInMinutes < 60 && (
+          <View style={styles.ethMetaItem}>
+            <Ionicons name="time-outline" size={12} color={COLORS.textLight} />
+            <Text style={styles.ethMetaText}>{recipe.readyInMinutes} min</Text>
+          </View>
+        )}
+        {recipe.tags && (
+          <View style={styles.ethMetaItem}>
+            <Ionicons name="pricetag-outline" size={12} color={COLORS.textLight} />
+            <Text style={styles.ethMetaText} numberOfLines={1}>
+              {recipe.tags.split(',')[0]}
+            </Text>
+          </View>
+        )}
+      </View>
+    </TouchableOpacity>
+  );
+}
+
+function EthiopianRail({ onPressRecipe }) {
+  return (
+    <View style={styles.ethSection}>
+      <View style={styles.ethHeader}>
+        <View>
+          <Text style={styles.ethTitle}>Ethiopian Classics</Text>
+          <Text style={styles.ethSubtitle}>Traditional dishes built into the app</Text>
+        </View>
+        <Ionicons name="flag" size={22} color={COLORS.primary} />
+      </View>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.ethRail}
+      >
+        {ethiopianRecipes.map((recipe) => (
+          <EthiopianCard key={recipe.id} recipe={recipe} onPress={onPressRecipe} />
+        ))}
+      </ScrollView>
+    </View>
   );
 }
 
@@ -300,5 +356,69 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: COLORS.textSecondary,
     marginBottom: SPACING.sm,
+  },
+  ethSection: {
+    flex: 1,
+  },
+  ethHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: SPACING.lg,
+    marginBottom: SPACING.sm,
+  },
+  ethTitle: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: COLORS.text,
+  },
+  ethSubtitle: {
+    fontSize: 13,
+    color: COLORS.textLight,
+    marginTop: 2,
+  },
+  ethRail: {
+    paddingHorizontal: SPACING.lg,
+    paddingBottom: SPACING.lg,
+  },
+  ethCard: {
+    width: 150,
+    backgroundColor: COLORS.surface,
+    borderRadius: BORDER_RADIUS.lg,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    padding: SPACING.md,
+    marginRight: SPACING.sm,
+  },
+  ethCardIcon: {
+    width: 44,
+    height: 44,
+    borderRadius: BORDER_RADIUS.md,
+    backgroundColor: COLORS.primary + '14',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: SPACING.sm,
+  },
+  ethCardTitle: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: COLORS.text,
+    minHeight: 36,
+  },
+  ethCardMeta: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACING.sm,
+    marginTop: SPACING.xs,
+  },
+  ethMetaItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+  },
+  ethMetaText: {
+    fontSize: 11,
+    color: COLORS.textLight,
+    textTransform: 'capitalize',
   },
 });
