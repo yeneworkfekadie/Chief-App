@@ -14,7 +14,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useKeepAwake } from 'expo-keep-awake';
 import Button from '../../components/Button';
-import { getMealById } from '../../services/api';
+import { getRecipeById } from '../../services/api';
 import { parseSteps } from '../../utils/recipeSteps';
 import { COLORS, SPACING, BORDER_RADIUS } from '../../constants/theme';
 
@@ -31,7 +31,7 @@ export default function CookScreen() {
 
   useEffect(() => {
     let mounted = true;
-    getMealById(id)
+    getRecipeById(id)
       .then((meal) => {
         if (mounted) {
           setRecipe(meal);
