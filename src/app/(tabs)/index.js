@@ -27,6 +27,7 @@ import {
   getRandomMeal,
 } from '../../services/api';
 import ethiopianRecipes from '../../data/ethiopianRecipes';
+import { recipeImageSource } from '../../utils/images';
 import { SPACING, BORDER_RADIUS, DISH_COLORS } from '../../constants/theme';
 import { useTheme } from '../../context/ThemeContext';
 
@@ -244,7 +245,7 @@ function EthiopianCard({ recipe, color, onPress }) {
   return (
     <TouchableOpacity style={styles.ethCard} onPress={() => onPress(recipe)} activeOpacity={0.85}>
       {recipe.image ? (
-        <Image source={{ uri: recipe.image }} style={styles.ethCardBanner} resizeMode="cover" />
+        <Image source={recipeImageSource(recipe)} style={styles.ethCardBanner} resizeMode="cover" />
       ) : (
         <View style={[styles.ethCardBanner, { backgroundColor: color }]}>
           <Ionicons name="restaurant" size={30} color={colors.white} />
