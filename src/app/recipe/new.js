@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   View,
   Text,
@@ -15,9 +15,12 @@ import Header from '../../components/Header';
 import Button from '../../components/Button';
 import { useSavedRecipes } from '../../context/SavedContext';
 import { getRecipeById } from '../../services/api';
-import { COLORS, SPACING, BORDER_RADIUS } from '../../constants/theme';
+import { SPACING, BORDER_RADIUS } from '../../constants/theme';
+import { useTheme } from '../../context/ThemeContext';
 
 export default function RecipeFormScreen() {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const { edit } = useLocalSearchParams();
   const { upsertRecipe } = useSavedRecipes();
   const isEditing = Boolean(edit);
@@ -95,7 +98,7 @@ export default function RecipeFormScreen() {
               value={title}
               onChangeText={setTitle}
               placeholder="e.g. Mom's Tibs"
-              placeholderTextColor={COLORS.textLight}
+              placeholderTextColor={colors.textLight}
             />
           </Field>
 
@@ -106,7 +109,7 @@ export default function RecipeFormScreen() {
                 value={category}
                 onChangeText={setCategory}
                 placeholder="e.g. Ethiopian"
-                placeholderTextColor={COLORS.textLight}
+                placeholderTextColor={colors.textLight}
               />
             </Field>
             <Field label="Servings" style={styles.half}>
@@ -115,7 +118,7 @@ export default function RecipeFormScreen() {
                 value={servings}
                 onChangeText={setServings}
                 placeholder="4"
-                placeholderTextColor={COLORS.textLight}
+                placeholderTextColor={colors.textLight}
                 keyboardType="number-pad"
               />
             </Field>
@@ -128,7 +131,7 @@ export default function RecipeFormScreen() {
                 value={minutes}
                 onChangeText={setMinutes}
                 placeholder="30"
-                placeholderTextColor={COLORS.textLight}
+                placeholderTextColor={colors.textLight}
                 keyboardType="number-pad"
               />
             </Field>
@@ -138,7 +141,7 @@ export default function RecipeFormScreen() {
                 value={imageUrl}
                 onChangeText={setImageUrl}
                 placeholder="https://..."
-                placeholderTextColor={COLORS.textLight}
+                placeholderTextColor={colors.textLight}
                 autoCapitalize="none"
                 keyboardType="url"
               />
@@ -151,7 +154,7 @@ export default function RecipeFormScreen() {
               value={ingredients}
               onChangeText={setIngredients}
               placeholder={'2 cups teff flour\n1 tsp salt\nWater as needed'}
-              placeholderTextColor={COLORS.textLight}
+              placeholderTextColor={colors.textLight}
               multiline
             />
           </Field>
@@ -162,7 +165,7 @@ export default function RecipeFormScreen() {
               value={instructions}
               onChangeText={setInstructions}
               placeholder="Step-by-step instructions..."
-              placeholderTextColor={COLORS.textLight}
+              placeholderTextColor={colors.textLight}
               multiline
             />
           </Field>
@@ -180,6 +183,8 @@ export default function RecipeFormScreen() {
 }
 
 function Field({ label, children, style }) {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   return (
     <View style={[styles.field, style]}>
       <Text style={styles.label}>{label}</Text>
@@ -188,10 +193,10 @@ function Field({ label, children, style }) {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: colors.background,
   },
   content: {
     padding: SPACING.lg,
@@ -210,18 +215,18 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 13,
     fontWeight: '600',
-    color: COLORS.textSecondary,
+    color: colors.textSecondary,
     marginBottom: 6,
   },
   input: {
-    backgroundColor: COLORS.surface,
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     borderRadius: BORDER_RADIUS.md,
     paddingHorizontal: SPACING.md,
     paddingVertical: SPACING.sm + 2,
     fontSize: 15,
-    color: COLORS.text,
+    color: colors.text,
   },
   textArea: {
     minHeight: 110,
