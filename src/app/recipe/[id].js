@@ -15,6 +15,7 @@ import { Ionicons } from '@expo/vector-icons';
 import Header from '../../components/Header';
 import Button from '../../components/Button';
 import { useSavedRecipes } from '../../context/SavedContext';
+import { useMealPlan, dateKeyFor } from '../../context/PlanContext';
 import { getMealById } from '../../services/api';
 import { COLORS, SPACING, BORDER_RADIUS } from '../../constants/theme';
 
@@ -24,6 +25,8 @@ export default function RecipeDetailScreen() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const { isSaved, toggleRecipe } = useSavedRecipes();
+  const { addMeal } = useMealPlan();
+  const [planned, setPlanned] = useState(false);
 
   useEffect(() => {
     let mounted = true;
@@ -92,6 +95,18 @@ export default function RecipeDetailScreen() {
             onPress={() => toggleRecipe(recipe)}
           />
 
+          <View style={styles.planButtonWrap}>
+            <Button
+              title={planned ? 'Planned for Today' : 'Plan for Today'}
+              icon={planned ? 'checkmark-circle' : 'calendar-outline'}
+              variant="outline"
+              onPress={async () => {
+                await addMeal(dateKeyFor(new Date()), recipe);
+                setPlanned(true);
+              }}
+            />
+          </View>
+
           <Text style={styles.sectionTitle}>Ingredients</Text>
           <View style={styles.card}>
             {recipe.ingredients.map((ing, index) => (
@@ -147,6 +162,9 @@ const styles = StyleSheet.create({
     width: '100%',
     height: 260,
     backgroundColor: COLORS.border,
+  },
+  planButtonWrap: {
+    marginTop: SPACING.sm,
   },
   metaRow: {
     flexDirection: 'row',
