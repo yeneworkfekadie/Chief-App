@@ -1,5 +1,10 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { getSavedRecipes, saveRecipe as persistRecipe, removeRecipe as deleteRecipe } from '../services/storage';
+import {
+  getSavedRecipes,
+  saveRecipe as persistRecipe,
+  updateRecipe as persistUpdate,
+  removeRecipe as deleteRecipe,
+} from '../services/storage';
 
 const SavedRecipesContext = createContext(null);
 
@@ -29,9 +34,23 @@ export function SavedRecipesProvider({ children }) {
     return true;
   }, [savedIds]);
 
+  const upsertRecipe = useCallback(async (recipe) => {
+    const updated = savedIds.has(recipe.id)
+      ? await persistUpdate(recipe)
+      : await persistRecipe(recipe);
+    setRecipes(updated);
+    return updated;
+  }, [savedIds]);
+
+  const removeSavedRecipe = useCallback(async (id) => {
+    const updated = await deleteRecipe(id);
+    setRecipes(updated);
+    return updated;
+  }, []);
+
   const value = useMemo(
-    () => ({ recipes, loaded, isSaved, toggleRecipe }),
-    [recipes, loaded, isSaved, toggleRecipe]
+    () => ({ recipes, loaded, isSaved, toggleRecipe, upsertRecipe, removeSavedRecipe }),
+    [recipes, loaded, isSaved, toggleRecipe, upsertRecipe, removeSavedRecipe]
   );
 
   return (
