@@ -1,19 +1,23 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { TouchableOpacity, Text, StyleSheet, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { COLORS, FONTS, SPACING, BORDER_RADIUS } from '../constants/theme';
+import { FONTS, SPACING, BORDER_RADIUS } from '../constants/theme';
+import { useTheme } from '../context/ThemeContext';
 
-const Button = ({ 
-  title, 
-  onPress, 
-  variant = 'primary', 
+const Button = ({
+  title,
+  onPress,
+  variant = 'primary',
   size = 'medium',
-  icon, 
+  icon,
   iconPosition = 'left',
   loading = false,
   disabled = false,
-  style 
+  style
 }) => {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
+
   const buttonStyles = [
     styles.button,
     styles[variant],
@@ -29,34 +33,36 @@ const Button = ({
     disabled && styles.disabledText,
   ];
 
+  const iconColor = variant === 'primary' ? colors.white : colors.primary;
+
   return (
-    <TouchableOpacity 
-      style={buttonStyles} 
-      onPress={onPress} 
+    <TouchableOpacity
+      style={buttonStyles}
+      onPress={onPress}
       disabled={disabled || loading}
       activeOpacity={0.7}
     >
       {loading ? (
-        <ActivityIndicator 
-          color={variant === 'primary' ? COLORS.white : COLORS.primary} 
-          size="small" 
+        <ActivityIndicator
+          color={iconColor}
+          size="small"
         />
       ) : (
         <>
           {icon && iconPosition === 'left' && (
-            <Ionicons 
-              name={icon} 
-              size={size === 'large' ? 20 : 18} 
-              color={variant === 'primary' ? COLORS.white : COLORS.primary}
+            <Ionicons
+              name={icon}
+              size={size === 'large' ? 20 : 18}
+              color={iconColor}
               style={styles.iconLeft}
             />
           )}
           <Text style={textStyles}>{title}</Text>
           {icon && iconPosition === 'right' && (
-            <Ionicons 
-              name={icon} 
-              size={size === 'large' ? 20 : 18} 
-              color={variant === 'primary' ? COLORS.white : COLORS.primary}
+            <Ionicons
+              name={icon}
+              size={size === 'large' ? 20 : 18}
+              color={iconColor}
               style={styles.iconRight}
             />
           )}
@@ -66,7 +72,7 @@ const Button = ({
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   button: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -75,15 +81,15 @@ const styles = StyleSheet.create({
   },
   // Variants
   primary: {
-    backgroundColor: COLORS.primary,
+    backgroundColor: colors.primary,
   },
   secondary: {
-    backgroundColor: COLORS.secondary,
+    backgroundColor: colors.secondary,
   },
   outline: {
     backgroundColor: 'transparent',
     borderWidth: 2,
-    borderColor: COLORS.primary,
+    borderColor: colors.primary,
   },
   ghost: {
     backgroundColor: 'transparent',
@@ -109,19 +115,19 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   primaryText: {
-    color: COLORS.white,
+    color: colors.white,
     fontSize: FONTS.sizes.md,
   },
   secondaryText: {
-    color: COLORS.white,
+    color: colors.white,
     fontSize: FONTS.sizes.md,
   },
   outlineText: {
-    color: COLORS.primary,
+    color: colors.primary,
     fontSize: FONTS.sizes.md,
   },
   ghostText: {
-    color: COLORS.primary,
+    color: colors.primary,
     fontSize: FONTS.sizes.md,
   },
   smallText: {
@@ -138,7 +144,7 @@ const styles = StyleSheet.create({
     opacity: 0.5,
   },
   disabledText: {
-    color: COLORS.textLight,
+    color: colors.textLight,
   },
   // Icons
   iconLeft: {
