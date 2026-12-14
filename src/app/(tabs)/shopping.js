@@ -16,6 +16,8 @@ import { Ionicons } from '@expo/vector-icons';
 import Header from '../../components/Header';
 import { useMealPlan, getWeekDays } from '../../context/PlanContext';
 import { scaleMeasure, ingredientSection, sectionLabel } from '../../utils/scale';
+import { convertMeasure } from '../../utils/units';
+import UnitsToggle from '../../components/UnitsToggle';
 import { SPACING, BORDER_RADIUS } from '../../constants/theme';
 import { useTheme } from '../../context/ThemeContext';
 
@@ -39,7 +41,7 @@ export default function ShoppingScreen() {
     householdSize,
     updateHouseholdSize,
   } = useMealPlan();
-  const { colors } = useTheme();
+  const { colors, units } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const days = useMemo(() => getWeekDays(), []);
   const [pantryModalVisible, setPantryModalVisible] = useState(false);
@@ -122,7 +124,7 @@ export default function ShoppingScreen() {
           </Text>
           {item.measures.length > 0 && (
             <Text style={styles.itemMeasures} numberOfLines={1}>
-              {item.measures.join(' / ')}
+              {item.measures.map((m) => convertMeasure(m, units)).join(' / ')}
             </Text>
           )}
         </View>
@@ -153,6 +155,7 @@ export default function ShoppingScreen() {
           </TouchableOpacity>
           <Text style={styles.householdLabel}>people</Text>
         </View>
+        <UnitsToggle />
         <TouchableOpacity
           style={styles.pantryButton}
           onPress={() => setPantryModalVisible(true)}
@@ -273,6 +276,8 @@ const createStyles = (colors) => StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    rowGap: SPACING.xs,
     paddingHorizontal: SPACING.lg,
     paddingVertical: SPACING.sm,
     gap: SPACING.sm,
