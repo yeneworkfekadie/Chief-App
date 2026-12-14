@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   View,
   Text,
@@ -27,7 +27,8 @@ import {
   getRandomMeal,
 } from '../../services/api';
 import ethiopianRecipes from '../../data/ethiopianRecipes';
-import { COLORS, SPACING, BORDER_RADIUS, DISH_COLORS } from '../../constants/theme';
+import { SPACING, BORDER_RADIUS, DISH_COLORS } from '../../constants/theme';
+import { useTheme } from '../../context/ThemeContext';
 
 const ETH_FILTERS = [
   { key: 'all', label: 'All' },
@@ -55,6 +56,8 @@ export default function HomeScreen() {
   const [error, setError] = useState(null);
   const [hasSearched, setHasSearched] = useState(false);
   const { isSaved, toggleRecipe } = useSavedRecipes();
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
 
   const runSearch = async () => {
     Keyboard.dismiss();
@@ -142,7 +145,7 @@ export default function HomeScreen() {
             <Ionicons
               name={m.icon}
               size={16}
-              color={mode === m.key ? COLORS.white : COLORS.textSecondary}
+              color={mode === m.key ? colors.white : colors.textSecondary}
             />
             <Text style={[styles.modeText, mode === m.key && styles.modeTextActive]}>
               {m.label}
@@ -186,18 +189,18 @@ export default function HomeScreen() {
 
       {error && (
         <View style={styles.errorContainer}>
-          <Ionicons name="alert-circle-outline" size={20} color={COLORS.error} />
+          <Ionicons name="alert-circle-outline" size={20} color={colors.error} />
           <Text style={styles.errorText}>{error}</Text>
         </View>
       )}
 
       {loading ? (
         <View style={styles.center}>
-          <ActivityIndicator size="large" color={COLORS.primary} />
+          <ActivityIndicator size="large" color={colors.primary} />
         </View>
       ) : hasSearched && results.length === 0 && !error ? (
         <View style={styles.center}>
-          <Ionicons name="restaurant-outline" size={56} color={COLORS.textLight} />
+          <Ionicons name="restaurant-outline" size={56} color={colors.textLight} />
           <Text style={styles.emptyTitle}>No recipes found</Text>
           <Text style={styles.emptySubtext}>Try a different search</Text>
         </View>
@@ -236,13 +239,15 @@ export default function HomeScreen() {
 }
 
 function EthiopianCard({ recipe, color, onPress }) {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   return (
     <TouchableOpacity style={styles.ethCard} onPress={() => onPress(recipe)} activeOpacity={0.85}>
       {recipe.image ? (
         <Image source={{ uri: recipe.image }} style={styles.ethCardBanner} resizeMode="cover" />
       ) : (
         <View style={[styles.ethCardBanner, { backgroundColor: color }]}>
-          <Ionicons name="restaurant" size={30} color={COLORS.white} />
+          <Ionicons name="restaurant" size={30} color={colors.white} />
         </View>
       )}
       <View style={styles.ethCardBody}>
@@ -252,13 +257,13 @@ function EthiopianCard({ recipe, color, onPress }) {
         <View style={styles.ethCardMeta}>
           {recipe.readyInMinutes <= 60 ? (
             <View style={styles.ethMetaItem}>
-              <Ionicons name="time-outline" size={12} color={COLORS.textLight} />
+              <Ionicons name="time-outline" size={12} color={colors.textLight} />
               <Text style={styles.ethMetaText}>{recipe.readyInMinutes} min</Text>
             </View>
           ) : (
             recipe.readyInMinutes < 2880 && (
               <View style={styles.ethMetaItem}>
-                <Ionicons name="time-outline" size={12} color={COLORS.textLight} />
+                <Ionicons name="time-outline" size={12} color={colors.textLight} />
                 <Text style={styles.ethMetaText}>
                   {Math.round(recipe.readyInMinutes / 60)}h
                 </Text>
@@ -266,7 +271,7 @@ function EthiopianCard({ recipe, color, onPress }) {
             )
           )}
           <View style={styles.ethMetaItem}>
-            <Ionicons name="pricetag-outline" size={12} color={COLORS.textLight} />
+            <Ionicons name="pricetag-outline" size={12} color={colors.textLight} />
             <Text style={styles.ethMetaText} numberOfLines={1}>
               {recipe.tags.split(',')[0]}
             </Text>
@@ -278,6 +283,8 @@ function EthiopianCard({ recipe, color, onPress }) {
 }
 
 function EthiopianRail({ onPressRecipe }) {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const [filter, setFilter] = useState('all');
   const active = ETH_FILTERS.find((f) => f.key === filter);
   const recipes = active?.test
@@ -291,7 +298,7 @@ function EthiopianRail({ onPressRecipe }) {
           <Text style={styles.ethTitle}>Ethiopian Classics</Text>
           <Text style={styles.ethSubtitle}>Traditional dishes built into the app</Text>
         </View>
-        <Ionicons name="flag" size={22} color={COLORS.primary} />
+        <Ionicons name="flag" size={22} color={colors.primary} />
       </View>
       <ScrollView
         horizontal
@@ -319,7 +326,7 @@ function EthiopianRail({ onPressRecipe }) {
           contentContainerStyle={styles.ethRail}
         >
           {recipes.map((recipe) => {
-            const colorIndex = ethiopianRecipes.indexOf(recipe) % DISH_COLORS.length;
+            const colorIndex = ethiopianRecipes.indexOf(recipe) % DISH_colors.length;
             return (
               <EthiopianCard
                 key={recipe.id}
@@ -335,10 +342,10 @@ function EthiopianRail({ onPressRecipe }) {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: colors.background,
   },
   modeRow: {
     flexDirection: 'row',
@@ -354,20 +361,20 @@ const styles = StyleSheet.create({
     paddingVertical: SPACING.sm,
     borderRadius: 999,
     borderWidth: 1,
-    borderColor: COLORS.border,
-    backgroundColor: COLORS.surface,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
   },
   modeButtonActive: {
-    backgroundColor: COLORS.primary,
-    borderColor: COLORS.primary,
+    backgroundColor: colors.primary,
+    borderColor: colors.primary,
   },
   modeText: {
     fontSize: 13,
-    color: COLORS.textSecondary,
+    color: colors.textSecondary,
     fontWeight: '600',
   },
   modeTextActive: {
-    color: COLORS.white,
+    color: colors.white,
   },
   searchWrap: {
     paddingHorizontal: SPACING.lg,
@@ -389,12 +396,12 @@ const styles = StyleSheet.create({
     marginHorizontal: SPACING.lg,
     marginTop: SPACING.md,
     padding: SPACING.md,
-    backgroundColor: COLORS.error + '14',
+    backgroundColor: colors.error + '14',
     borderRadius: 12,
   },
   errorText: {
     flex: 1,
-    color: COLORS.error,
+    color: colors.error,
     fontSize: 14,
   },
   center: {
@@ -407,11 +414,11 @@ const styles = StyleSheet.create({
   emptyTitle: {
     fontSize: 18,
     fontWeight: '700',
-    color: COLORS.text,
+    color: colors.text,
     marginTop: SPACING.sm,
   },
   emptySubtext: {
-    color: COLORS.textLight,
+    color: colors.textLight,
   },
   listContent: {
     paddingHorizontal: SPACING.lg,
@@ -421,7 +428,7 @@ const styles = StyleSheet.create({
   resultsCount: {
     fontSize: 14,
     fontWeight: '600',
-    color: COLORS.textSecondary,
+    color: colors.textSecondary,
     marginBottom: SPACING.sm,
   },
   greeting: {
@@ -432,11 +439,11 @@ const styles = StyleSheet.create({
   greetingTitle: {
     fontSize: 24,
     fontWeight: '800',
-    color: COLORS.text,
+    color: colors.text,
   },
   greetingSub: {
     fontSize: 13,
-    color: COLORS.textSecondary,
+    color: colors.textSecondary,
     marginTop: 2,
   },
   ethSection: {
@@ -453,11 +460,11 @@ const styles = StyleSheet.create({
   ethTitle: {
     fontSize: 20,
     fontWeight: '700',
-    color: COLORS.text,
+    color: colors.text,
   },
   ethSubtitle: {
     fontSize: 13,
-    color: COLORS.textLight,
+    color: colors.textLight,
     marginTop: 2,
   },
   filterRail: {
@@ -470,24 +477,24 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: 999,
     borderWidth: 1,
-    borderColor: COLORS.border,
-    backgroundColor: COLORS.surface,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
   },
   filterChipActive: {
-    backgroundColor: COLORS.earth,
-    borderColor: COLORS.earth,
+    backgroundColor: colors.earth,
+    borderColor: colors.earth,
   },
   filterChipText: {
     fontSize: 12,
     fontWeight: '600',
-    color: COLORS.textSecondary,
+    color: colors.textSecondary,
   },
   filterChipTextActive: {
-    color: COLORS.white,
+    color: colors.white,
   },
   filterEmpty: {
     paddingHorizontal: SPACING.lg,
-    color: COLORS.textLight,
+    color: colors.textLight,
     fontSize: 13,
   },
   ethRail: {
@@ -496,10 +503,10 @@ const styles = StyleSheet.create({
   },
   ethCard: {
     width: 150,
-    backgroundColor: COLORS.surface,
+    backgroundColor: colors.surface,
     borderRadius: BORDER_RADIUS.lg,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     marginRight: SPACING.sm,
     overflow: 'hidden',
   },
@@ -515,7 +522,7 @@ const styles = StyleSheet.create({
   ethCardTitle: {
     fontSize: 14,
     fontWeight: '700',
-    color: COLORS.text,
+    color: colors.text,
     minHeight: 36,
   },
   ethCardMeta: {
@@ -531,7 +538,7 @@ const styles = StyleSheet.create({
   },
   ethMetaText: {
     fontSize: 11,
-    color: COLORS.textLight,
+    color: colors.textLight,
     textTransform: 'capitalize',
   },
 });
