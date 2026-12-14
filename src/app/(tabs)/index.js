@@ -384,7 +384,7 @@ const styles = StyleSheet.create({
     marginHorizontal: SPACING.lg,
     marginTop: SPACING.md,
     padding: SPACING.md,
-    backgroundColor: '#FFF0F0',
+    backgroundColor: COLORS.error + '14',
     borderRadius: 12,
   },
   errorText: {
