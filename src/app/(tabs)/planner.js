@@ -28,11 +28,15 @@ export default function PlannerScreen() {
   const { plan, loaded, addMeal, removeMeal } = useMealPlan();
   const { recipes: savedRecipes } = useSavedRecipes();
   const [weekOffset, setWeekOffset] = useState(0);
+  const [weekAnchor] = useState(() => new Date());
   const days = useMemo(
-    () => getWeekDays(new Date(Date.now() + weekOffset * 7 * 24 * 60 * 60 * 1000)),
-    [weekOffset]
+    () =>
+      getWeekDays(
+        new Date(weekAnchor.getTime() + weekOffset * 7 * 24 * 60 * 60 * 1000)
+      ),
+    [weekAnchor, weekOffset]
   );
-  const [selectedDay, setSelectedDay] = useState(dateKeyFor(new Date()));
+  const [selectedDay, setSelectedDay] = useState(() => dateKeyFor(new Date()));
   const [pickerVisible, setPickerVisible] = useState(false);
 
   const dayMeals = plan[selectedDay] || [];
