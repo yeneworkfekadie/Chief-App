@@ -354,7 +354,7 @@ function EthiopianRail({ onPressRecipe }) {
           contentContainerStyle={styles.ethRail}
         >
           {recipes.map((recipe) => {
-            const colorIndex = ethiopianRecipes.indexOf(recipe) % DISH_colors.length;
+            const colorIndex = ethiopianRecipes.indexOf(recipe) % DISH_COLORS.length;
             return (
               <EthiopianCard
                 key={recipe.id}
