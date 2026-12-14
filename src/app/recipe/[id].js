@@ -95,6 +95,13 @@ export default function RecipeDetailScreen() {
             onPress={() => toggleRecipe(recipe)}
           />
 
+          <Button
+            title="Start Cooking"
+            icon="flame"
+            variant="secondary"
+            onPress={() => router.push(`/cook/${recipe.id}`)}
+          />
+
           <View style={styles.planButtonWrap}>
             <Button
               title={planned ? 'Planned for Today' : 'Plan for Today'}
